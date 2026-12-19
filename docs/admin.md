@@ -66,9 +66,13 @@ Restore **overwrites** the current database — you'll be asked to confirm.
 ./taximeter update
 ```
 
-This pulls the latest version (`git pull origin main`), rebuilds the app image, and restarts.
-**Back up first.** Database schema changes apply automatically on a fresh database; for existing
-installs, review release notes before updating.
+This pulls the latest version (`git pull origin main`), rebuilds the app image, restarts, and then:
+
+- updates `docker/kong.yml` (generated once at install) with any gateway fixes, and
+- applies the database changes added since the first install (`supabase/migrations/0012` onwards;
+  each is safe to run again, so `update` simply re-applies them all).
+
+**Back up first.** After the v0.2.1 update, staff may need to sign in again once.
 
 ---
 
@@ -82,6 +86,11 @@ Create another dashboard admin:
 
 Admin logins are managed by the auth service (GoTrue). On an accounts-off install, no email server
 is needed — admins are created directly.
+
+Only accounts marked **admin** can open the dashboard: `install` and `add-admin` mark them, and the
+first `update` to v0.2.1 marks every account that existed before. **Public sign-up is off**: nobody
+can create an account through the API, so the only way in is an account you made. Forgot the
+password? Run `./taximeter add-admin` to make a new admin account.
 
 ---
 
@@ -146,9 +155,17 @@ set in `docker-compose.yml` (`ulimits: nofile`). Ensure your Docker daemon allow
 **Studio shows "unhealthy".** Cosmetic — Studio's healthcheck expects a `pg-meta` service that
 isn't part of this stack. Studio still works.
 
-**Can't reach the dashboard from a phone.** The server URL in the pairing QR must be reachable from
-mobile data, not just your LAN. Use a public address or domain, and open the port / set up your
-reverse proxy.
+**Can't reach the dashboard from a phone, or the Settings page warns "Phones can't reach this server
+address".** The server URL in the QR codes comes from `NEXT_PUBLIC_APP_URL` and
+`NEXT_PUBLIC_SUPABASE_URL` in `.env`. If they say `localhost` or `127.0.1.1`, only this computer can
+open them. Run `./taximeter hostname` to see this computer's network address, put it in both values
+(ports 3000 and 8000), and run `./taximeter update`. For riders on mobile data, use a public address
+or domain and open the ports / set up your reverse proxy. (Before v0.2.1 the installer could pick
+`127.0.1.1` by mistake on Ubuntu.)
+
+**Signing in does nothing / bounces back to the sign-in page.** Fixed in v0.2.1: update with
+`./taximeter update`. (The server looked for the session under a different name than the browser
+saved it.)
 
 **Check everything is up:**
 ```bash

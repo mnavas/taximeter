@@ -105,15 +105,31 @@
       .section { padding: 3.5rem 1.25rem; } .hero { padding: 4rem 1.25rem 3rem; }
       .flow-arrow { transform: rotate(90deg); }
     }
+    .shots { background:#121419; color:#e9e6df; padding:5rem 2rem; position:relative; overflow:hidden; }
+    .shots::before, .shots::after { content:""; position:absolute; left:0; right:0; height:10px;
+      background-color:#121419; background-image:linear-gradient(45deg,#F5B301 25%,transparent 25%,transparent 75%,#F5B301 75%),linear-gradient(45deg,#F5B301 25%,transparent 25%,transparent 75%,#F5B301 75%);
+      background-size:10px 10px; background-position:0 0,5px 5px; }
+    .shots::before { top:0; } .shots::after { bottom:0; }
+    .shots .section-title { color:#fff; } .shots .section-sub { color:#8b909c; }
+    .shots-main { max-width:1100px; margin:0 auto; border-radius:16px; overflow:hidden; border:1px solid #2e333d; box-shadow:0 40px 80px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(245,179,1,.08); }
+    .shots-main img, .shots-grid img { display:block; width:100%; height:auto; }
+    .shots-grid { max-width:1100px; margin:1.5rem auto 0; display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; }
+    .shots-grid figure { margin:0; background:#1a1d24; border:1px solid #2e333d; border-radius:14px; overflow:hidden; }
+    .shots-grid .crop { aspect-ratio:16/10; overflow:hidden; }
+    .shots-grid .crop img { object-fit:cover; object-position:top left; height:100%; }
+    .shots-grid figcaption { padding:.9rem 1rem 1rem; font-size:.88rem; color:#8b909c; }
+    .shots-grid figcaption strong { display:block; color:#e9e6df; font-size:.98rem; margin-bottom:.2rem; }
+    @media (max-width:820px) { .shots-grid { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
 
 <nav>
   <div class="nav-inner">
-    <a href="#top" class="nav-brand"><span class="brand-icon">🚕</span><span>Taximeter</span></a>
+    <a href="#top" class="nav-brand"><span class="brand-icon" style="background:none;padding:0"><svg width="30" height="30" style="display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="11" fill="#121419"/><path d="M8 24 L11.5 12.5 Q12.2 10.5 14.3 10.5 H25.7 Q27.8 10.5 28.5 12.5 L32 24 Z" fill="#F5B301"/><rect x="13" y="14" width="14" height="6.5" rx="2" fill="#121419"/><rect x="7" y="25" width="26" height="6" rx="1.5" fill="#F5B301"/><g fill="#121419"><rect x="7" y="25" width="2.89" height="3"/><rect x="9.89" y="28" width="2.89" height="3"/><rect x="12.78" y="25" width="2.89" height="3"/><rect x="15.67" y="28" width="2.89" height="3"/><rect x="18.56" y="25" width="2.89" height="3"/><rect x="21.45" y="28" width="2.89" height="3"/><rect x="24.34" y="25" width="2.89" height="3"/><rect x="27.23" y="28" width="2.89" height="3"/><rect x="30.12" y="25" width="2.89" height="3"/></g></svg></span><span>Taximeter</span></a>
     <div class="nav-links">
       <a href="#features">Funciones</a>
+      <a href="#panel">El panel</a>
       <a href="#how">Cómo funciona</a>
       <a href="#apps">Las apps</a>
       <a href="#install">Instalación</a>
@@ -125,6 +141,7 @@
   </div>
   <div class="nav-mobile" id="nav-mobile">
     <a href="#features">Funciones</a>
+    <a href="#panel">El panel</a>
     <a href="#how">Cómo funciona</a>
     <a href="#apps">Las apps</a>
     <a href="#install">Instalación</a>
@@ -172,6 +189,22 @@
       <div class="feature-card"><span class="fc-icon">🕑</span><h3>Reglas por horario</h3><p>Haz que un tier solo esté disponible de noche, o aplica un recargo nocturno automático. El conductor ve el tier correcto según la hora.</p></div>
       <div class="feature-card"><span class="fc-icon">📟</span><h3>Taxímetro integrado</h3><p>La app del conductor calcula la tarifa en vivo con tu configuración — y funciona sin conexión, sincronizando al reconectar.</p></div>
       <div class="feature-card"><span class="fc-icon">🛡️</span><h3>Confianza y marcas</h3><p>Califica pasajeros y márcalos por no pago o no presentarse. La marca sigue a la cuenta, el dispositivo y el correo del infractor.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="shots" id="panel">
+  <div class="section-inner">
+    <h2 class="section-title">Así se ve tu central</h2>
+    <p class="section-sub">Cada taxi en vivo, tus tarifas con su taxímetro de prueba, y un código para vincular cada teléfono.</p>
+    <div class="shots-main"><img src="docs/screenshots/map.png" alt="Mapa en vivo con los taxis de la flota" loading="lazy"></div>
+    <div class="shots-grid">
+      <figure><div class="crop"><img src="docs/screenshots/overview.png" alt="Resumen del día" loading="lazy"></div>
+        <figcaption><strong>El día de un vistazo</strong>Taxis en servicio, libres, en carrera y lo cobrado hoy.</figcaption></figure>
+      <figure><div class="crop"><img src="docs/screenshots/fares.png" alt="Editor de tarifas con taxímetro" loading="lazy"></div>
+        <figcaption><strong>Tus tarifas, a la vista</strong>Cambia un valor y el taxímetro te dice cuánto cuesta la carrera.</figcaption></figure>
+      <figure><div class="crop"><img src="docs/screenshots/pairing.png" alt="Código para vincular el teléfono del conductor" loading="lazy"></div>
+        <figcaption><strong>Vincula un teléfono</strong>El conductor escanea el código y ya está en tu central.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -256,7 +289,7 @@
 </section>
 
 <footer>
-  <div class="footer-brand"><span class="brand-icon">🚕</span><span>Taximeter</span></div>
+  <div class="footer-brand"><span class="brand-icon" style="background:none;padding:0"><svg width="30" height="30" style="display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="11" fill="#121419"/><path d="M8 24 L11.5 12.5 Q12.2 10.5 14.3 10.5 H25.7 Q27.8 10.5 28.5 12.5 L32 24 Z" fill="#F5B301"/><rect x="13" y="14" width="14" height="6.5" rx="2" fill="#121419"/><rect x="7" y="25" width="26" height="6" rx="1.5" fill="#F5B301"/><g fill="#121419"><rect x="7" y="25" width="2.89" height="3"/><rect x="9.89" y="28" width="2.89" height="3"/><rect x="12.78" y="25" width="2.89" height="3"/><rect x="15.67" y="28" width="2.89" height="3"/><rect x="18.56" y="25" width="2.89" height="3"/><rect x="21.45" y="28" width="2.89" height="3"/><rect x="24.34" y="25" width="2.89" height="3"/><rect x="27.23" y="28" width="2.89" height="3"/><rect x="30.12" y="25" width="2.89" height="3"/></g></svg></span><span>Taximeter</span></div>
   <p>Despacho, taxímetro y monitoreo de flota, autoalojado.</p>
   <p>Hecho con ❤ para empresas de taxis. Servidor bajo licencia MIT.</p>
   <div class="footer-nav">

@@ -2,11 +2,16 @@ import Placeholder from "@/components/dashboard/Placeholder";
 
 export default function ReportsPage() {
   return (
-    <Placeholder title="Reports" version="v0.4">
-      <p className="tm-muted" style={{ margin: 0 }}>
-        Per-driver earnings, hours worked, mileage, trip count, and tier breakdown over any date
-        range — plus a route history browser with the applied tier and fare snapshot per trip.
-      </p>
-    </Placeholder>
+    <Placeholder
+      title="Reports"
+      version="v0.4"
+      intro="Until then, today's takings and trips are on the Overview."
+      features={[
+        { icon: "cash", title: "Earnings per driver", text: "Takings, cash vs QR, over any date range." },
+        { icon: "clock", title: "Hours and mileage", text: "Time on duty, kilometres driven, trips per shift." },
+        { icon: "fare", title: "Tier breakdown", text: "Which tiers riders choose and what they bring in." },
+        { icon: "route", title: "Route history", text: "Every trip's route, applied tier and fare snapshot." },
+      ]}
+    />
   );
 }

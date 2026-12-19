@@ -1,46 +1,212 @@
-const STATS = [
-  { label: "Taxis on duty", value: "—" },
-  { label: "Available now", value: "—" },
-  { label: "Active trips", value: "—" },
-  { label: "Registered drivers", value: "—" },
-];
+import Link from "next/link";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { Avatar, Icon, type IconName } from "@/components/brand";
 
-export default function DashboardOverview() {
+export const dynamic = "force-dynamic";
+
+const STALE_MS = 120_000; // a taxi that hasn't reported in 2 minutes has lost signal
+
+type TripRow = {
+  id: string;
+  status: string;
+  started_at: string | null;
+  ended_at: string | null;
+  distance_m: number;
+  fare_total: number;
+  payment_method: string | null;
+  driver: { name: string } | null;
+  taxi: { plate: string } | null;
+  fare_tier: { name: string } | null;
+};
+
+function dayIn(tz: string, d: Date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}
+function greeting(tz: string) {
+  const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  return h < 12 ? "Good morning" : h < 19 ? "Good afternoon" : "Good evening";
+}
+function timeIn(tz: string, iso: string) {
+  return new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+}
+
+export default async function OverviewPage() {
+  const supa = createAdminClient();
+  const since = new Date(Date.now() - 36 * 3600_000).toISOString();
+  const [company, positions, taxis, drivers, tiers, params, devices, trips] = await Promise.all([
+    supa.from("company").select("name, timezone").limit(1).maybeSingle(),
+    supa.from("taxi_position").select("taxi_id, on_duty, available, updated_at"),
+    supa.from("taxi").select("id, status"),
+    supa.from("driver").select("id, status"),
+    supa.from("fare_tier").select("id"),
+    supa.from("fare_parameter").select("key, amount"),
+    supa.from("device").select("id").eq("kind", "driver").eq("revoked", false),
+    supa
+      .from("trip")
+      .select("id, status, started_at, ended_at, distance_m, fare_total, payment_method, driver(name), taxi(plate), fare_tier(name)")
+      .or(`status.eq.active,ended_at.gte.${since}`)
+      .order("started_at", { ascending: false })
+      .limit(40),
+  ]);
+
+  const tz = company.data?.timezone || "America/Guayaquil";
+  const companyName = company.data?.name ?? "your company";
+  const now = Date.now();
+  const onDuty = (positions.data ?? []).filter((p) => p.on_duty);
+  const live = onDuty.filter((p) => now - new Date(p.updated_at).getTime() < STALE_MS);
+  const available = live.filter((p) => p.available);
+  const tripList = (trips.data ?? []) as unknown as TripRow[];
+  const active = tripList.filter((t) => t.status === "active");
+  const today = dayIn(tz, new Date());
+  const doneToday = tripList.filter((t) => t.status === "completed" && t.ended_at && dayIn(tz, new Date(t.ended_at)) === today);
+  const takings = doneToday.reduce((s, t) => s + Number(t.fare_total || 0), 0);
+  const kmToday = doneToday.reduce((s, t) => s + Number(t.distance_m || 0), 0) / 1000;
+  const activeTaxis = (taxis.data ?? []).filter((t) => t.status === "active").length;
+  const activeDrivers = (drivers.data ?? []).filter((d) => d.status === "active").length;
+
+  const steps: { done: boolean; label: string; hint: string; href: string; icon: IconName }[] = [
+    {
+      done: !!company.data?.name && company.data.name !== "My Taxi Company",
+      label: "Name your company",
+      hint: "Shown to riders when they scan your QR.",
+      href: "/dashboard/settings",
+      icon: "settings",
+    },
+    {
+      done: (tiers.data?.length ?? 0) > 0 && (params.data ?? []).some((p) => p.key === "per_km" && Number(p.amount) > 0),
+      label: "Set your fares",
+      hint: "Every amount the meter charges, per tier.",
+      href: "/dashboard/fares",
+      icon: "fare",
+    },
+    { done: (taxis.data?.length ?? 0) > 0, label: "Add your taxis", hint: "Plate, vehicle and which tiers it serves.", href: "/dashboard/fleet", icon: "taxi" },
+    { done: (drivers.data?.length ?? 0) > 0, label: "Add your drivers", hint: "Name, licence and phone.", href: "/dashboard/drivers", icon: "driver" },
+    {
+      done: (devices.data?.length ?? 0) > 0,
+      label: "Pair a driver's phone",
+      hint: "One scan links the phone to a driver and taxi.",
+      href: "/dashboard/drivers#pair",
+      icon: "qr",
+    },
+  ];
+  const stepsDone = steps.filter((s) => s.done).length;
+
+  const stats: { label: string; value: string; sub: string; icon: IconName; tone: string; href: string }[] = [
+    { label: "On duty", value: String(live.length), sub: onDuty.length > live.length ? `${onDuty.length - live.length} lost signal` : `of ${activeTaxis} taxis`, icon: "signal", tone: "yellow", href: "/dashboard/map" },
+    { label: "Free now", value: String(available.length), sub: "can take a ride", icon: "taxi", tone: "go", href: "/dashboard/map" },
+    { label: "On a trip", value: String(active.length), sub: "meter running", icon: "route", tone: "busy", href: "/dashboard/map" },
+    { label: "Takings today", value: `$${takings.toFixed(2)}`, sub: `${doneToday.length} trip${doneToday.length === 1 ? "" : "s"} · ${kmToday.toFixed(1)} km`, icon: "cash", tone: "ink", href: "/dashboard/reports" },
+  ];
+
   return (
     <section>
-      <h1 style={{ fontSize: 24, margin: "0 0 4px" }}>Overview</h1>
-      <p className="tm-muted" style={{ marginTop: 0 }}>
-        Your fleet at a glance. Live numbers appear once the driver app comes online (v0.2).
-      </p>
+      <div className="tm-page-head tm-in">
+        <div>
+          <div className="tm-eyebrow">{companyName}</div>
+          <h1 className="tm-h1" style={{ marginTop: 6 }}>{greeting(tz)} 👋</h1>
+          <p>
+            {live.length === 0
+              ? "No taxis are on duty right now. They appear here as soon as a driver starts a shift."
+              : `${live.length} taxi${live.length === 1 ? " is" : "s are"} out there now, ${available.length} free for a ride.`}
+          </p>
+        </div>
+        <Link href="/dashboard/map" className="tm-btn">
+          <Icon name="map" size={17} /> Open live map
+        </Link>
+      </div>
 
-      <div
-        style={{
-          display: "grid",
-          gap: 14,
-          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-          marginTop: 18,
-        }}
-      >
-        {STATS.map((s) => (
-          <div key={s.label} className="tm-card" style={{ padding: 18 }}>
-            <div style={{ fontSize: 30, fontWeight: 700 }}>{s.value}</div>
-            <div className="tm-muted" style={{ fontSize: 13, marginTop: 4 }}>
-              {s.label}
+      <div className="tm-stats">
+        {stats.map((s, i) => (
+          <Link key={s.label} href={s.href} className={`tm-card tm-card-pad tm-lift tm-in tm-in-${i + 1}`} style={{ textDecoration: "none" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <span style={{ fontSize: 13.5, fontWeight: 650, color: "#3d414a" }}>{s.label}</span>
+              <span className={`tm-tile ${s.tone}`} style={{ width: 34, height: 34, borderRadius: 10 }}>
+                <Icon name={s.icon} size={17} />
+              </span>
             </div>
-          </div>
+            <div className="tm-meter" style={{ fontSize: 36, marginTop: 10, lineHeight: 1 }}>{s.value}</div>
+            <div className="tm-muted" style={{ fontSize: 12.5, marginTop: 8 }}>{s.sub}</div>
+          </Link>
         ))}
       </div>
 
-      <div className="tm-card" style={{ padding: 22, marginTop: 18 }}>
-        <h2 style={{ fontSize: 16, margin: "0 0 8px" }}>Getting started</h2>
-        <ol className="tm-muted" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7, fontSize: 14 }}>
-          <li>Set your company info and fare tiers in <strong>Settings</strong> and <strong>Fares</strong>.</li>
-          <li>Register your <strong>drivers</strong> and <strong>taxis</strong>, then pair each phone by QR.</li>
-          <li>Watch the <strong>Live Map</strong> as taxis come on duty.</li>
-        </ol>
-        <p className="tm-muted" style={{ fontSize: 13, marginTop: 14 }}>
-          These flows are being built out across v0.1–v0.3 — see <code>docs/roadmap.md</code>.
-        </p>
+      <div style={{ display: "grid", gridTemplateColumns: stepsDone < steps.length ? "minmax(0, 1.5fr) minmax(280px, 1fr)" : "1fr", gap: 16, marginTop: 18 }} className="tm-overview-grid">
+        <div className="tm-card tm-in tm-in-3" style={{ overflow: "hidden" }}>
+          <div className="tm-card-pad" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: 12 }}>
+            <h2 className="tm-h2">Trips today</h2>
+            <span className="tm-muted" style={{ fontSize: 13 }}>{activeDrivers} active driver{activeDrivers === 1 ? "" : "s"}</span>
+          </div>
+          {active.length + doneToday.length === 0 ? (
+            <div style={{ padding: "26px 22px 30px", textAlign: "center" }}>
+              <div className="tm-tile yellow" style={{ margin: "0 auto 10px" }}><Icon name="route" /></div>
+              <div style={{ fontWeight: 650 }}>No trips yet today</div>
+              <div className="tm-muted" style={{ fontSize: 13.5, marginTop: 4 }}>Trips show up here the moment a driver starts the meter.</div>
+            </div>
+          ) : (
+            <div className="tm-list">
+              {[...active, ...doneToday].slice(0, 8).map((t) => (
+                <div key={t.id} className="tm-row" style={{ gridTemplateColumns: "auto minmax(0,1fr) auto auto" }}>
+                  <Avatar name={t.driver?.name ?? "Driver"} size={34} />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 650, fontSize: 14.5 }}>{t.driver?.name ?? "Unknown driver"}</div>
+                    <div className="tm-muted" style={{ fontSize: 12.5, display: "flex", gap: 8, alignItems: "center", marginTop: 2 }}>
+                      {t.taxi?.plate && <span className="mono">{t.taxi.plate}</span>}
+                      <span>· {t.fare_tier?.name ?? "—"}</span>
+                      {t.started_at && <span>· {timeIn(tz, t.started_at)}</span>}
+                    </div>
+                  </div>
+                  {t.status === "active" ? (
+                    <span className="tm-chip busy"><span className="tm-dot live" /> On trip</span>
+                  ) : (
+                    <span className="tm-chip">{t.payment_method === "qr" ? "QR" : t.payment_method === "cash" ? "Cash" : "Done"}</span>
+                  )}
+                  <span className="tm-meter" style={{ fontSize: 16, minWidth: 64, textAlign: "right" }}>
+                    {t.status === "active" ? `${(Number(t.distance_m) / 1000).toFixed(1)} km` : `$${Number(t.fare_total).toFixed(2)}`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {stepsDone < steps.length && (
+          <div className="tm-card tm-in tm-in-4" style={{ overflow: "hidden" }}>
+            <div className="tm-card-pad" style={{ paddingBottom: 6 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+                <h2 className="tm-h2">Get on the road</h2>
+                <span className="tm-meter tm-muted" style={{ fontSize: 13 }}>{stepsDone}/{steps.length}</span>
+              </div>
+              <div style={{ height: 6, borderRadius: 99, background: "#efece5", marginTop: 12, overflow: "hidden" }}>
+                <div style={{ width: `${(stepsDone / steps.length) * 100}%`, height: "100%", background: "var(--accent)", borderRadius: 99 }} />
+              </div>
+            </div>
+            <div style={{ padding: "8px 10px 12px" }}>
+              {steps.map((s) => (
+                <Link
+                  key={s.label}
+                  href={s.href}
+                  className="tm-step"
+                  style={{ display: "flex", gap: 12, alignItems: "center", padding: "10px 12px", borderRadius: 11, textDecoration: "none", opacity: s.done ? 0.55 : 1 }}
+                >
+                  <span
+                    style={{
+                      width: 24, height: 24, borderRadius: 99, display: "grid", placeItems: "center", flex: "none",
+                      background: s.done ? "var(--go)" : "transparent", color: "#fff",
+                      border: s.done ? "0" : "2px solid #d6cfc0",
+                    }}
+                  >
+                    {s.done && <Icon name="check" size={14} stroke={3} />}
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block", fontWeight: 650, fontSize: 14, textDecoration: s.done ? "line-through" : "none" }}>{s.label}</span>
+                    {!s.done && <span className="tm-muted" style={{ display: "block", fontSize: 12.5, marginTop: 1 }}>{s.hint}</span>}
+                  </span>
+                  {!s.done && <span className="tm-muted"><Icon name="arrow" size={16} /></span>}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

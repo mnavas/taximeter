@@ -1,24 +1,35 @@
+import { Icon, type IconName } from "@/components/brand";
+
 export default function Placeholder({
   title,
   version,
-  children,
+  intro,
+  features,
 }: {
   title: string;
   version: string;
-  children?: React.ReactNode;
+  intro: string;
+  features: { icon: IconName; title: string; text: string }[];
 }) {
   return (
     <section>
-      <h1 style={{ fontSize: 24, margin: "0 0 4px" }}>{title}</h1>
-      <p className="tm-muted" style={{ marginTop: 0 }}>
-        Planned for <strong>{version}</strong>.
-      </p>
-      <div className="tm-card" style={{ padding: 28, marginTop: 16 }}>
-        {children ?? (
-          <p className="tm-muted" style={{ margin: 0 }}>
-            This section is part of the v0.0.0 dashboard skeleton — the feature arrives in {version}.
-          </p>
-        )}
+      <div className="tm-page-head tm-in">
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <h1 className="tm-h1">{title}</h1>
+            <span className="tm-chip yellow">Coming in {version}</span>
+          </div>
+          <p>{intro}</p>
+        </div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14 }}>
+        {features.map((f, i) => (
+          <div key={f.title} className={`tm-card tm-card-pad tm-in tm-in-${Math.min(i + 1, 5)}`} style={{ borderStyle: "dashed" }}>
+            <span className="tm-tile yellow"><Icon name={f.icon} size={19} /></span>
+            <div style={{ fontWeight: 700, marginTop: 12 }}>{f.title}</div>
+            <div className="tm-muted" style={{ fontSize: 13.5, marginTop: 4, lineHeight: 1.5 }}>{f.text}</div>
+          </div>
+        ))}
       </div>
     </section>
   );

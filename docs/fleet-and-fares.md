@@ -67,7 +67,7 @@ rules, and the driver may override to any other tier that's currently eligible f
 
 ## Taxis
 
-In **Fleet**, register each vehicle:
+In **Taxis**, click **Add a taxi** and fill in:
 
 | Field | Notes |
 |---|---|
@@ -77,13 +77,15 @@ In **Fleet**, register each vehicle:
 | Photo | Vehicle photo |
 | Allowed tiers | Which tiers this vehicle may serve |
 
-Suspend a taxi to take it out of service without deleting its history.
+The list shows each taxi's plate, vehicle, tiers, and whether it's **free**, **on a trip**, **off
+duty** or has **no signal**. **Suspend** takes a taxi out of service without deleting its history;
+**Reactivate** brings it back.
 
 ---
 
 ## Drivers
 
-In **Drivers**, register each person:
+In **Drivers**, click **Add a driver** and fill in:
 
 | Field | Notes |
 |---|---|
@@ -93,14 +95,15 @@ In **Drivers**, register each person:
 | Phone | Contact |
 | Payment QR | Their wallet/bank QR, used when payment scope is *per-driver* |
 
+The list shows whether each driver's phone is linked, to which taxi, and when it was last seen.
 Suspend a driver to block them from going on duty without deleting their trips.
 
 ### Per-driver vs. company payment QR
 
-In **Settings → Payment QR scope**:
+In **Settings → Payments**:
 
-- **Per-driver** (default) — each driver shows their own QR; fares go to the driver's account.
-- **Company** — all digital payments use one company QR you configure.
+- **To each driver** (default): each driver shows their own QR; fares go to the driver's account.
+- **To the company**: all digital payments use one company QR you configure.
 
 ---
 
@@ -108,21 +111,36 @@ In **Settings → Payment QR scope**:
 
 Phones join your server by scanning a QR — no app-store account linking, no central cloud.
 
-1. In **Drivers**, open the driver/taxi and generate a **pairing QR**.
-2. The driver scans it once in the driver app.
-3. The app receives a scoped token, learns which taxi it's bound to, and downloads your current fare
-   config (so the meter works even offline).
+1. In **Drivers**, go to **Link a driver's phone** (or click **Link a phone** at the top).
+2. Pick the driver and the taxi they'll drive, then click **Show code**.
+3. The driver opens **Taximeter Driver**. A phone that isn't linked yet opens straight to the camera
+   ("Escanea el QR de tu central"); they point it at the code. **Print** gives a paper copy.
+4. The app receives a scoped token, learns which taxi it's bound to, and downloads your current fare
+   config (so the meter works even offline). The driver's row now says **Phone linked**.
 
-A pairing code is single-use and short-lived; the device token it issues is long-lived but
-**revocable** — if a phone is lost, revoke it from the dashboard and re-pair a new one.
+A code works once and shows a countdown until it expires; **New code** makes another. The phone's
+token is long-lived. Revoking one lost phone from the dashboard isn't built yet.
 
 ---
 
 ## The public passenger QR
 
-Your company has one **public QR / link** passengers scan to hail your fleet. Print it in taxis, at
-stands, and put it on your website. It only lets the passenger app see availability counts and
-create requests — never your fleet's positions.
+Your company has one **public QR** passengers scan to hail your fleet. **Settings → Your rider QR**
+shows it as a ready-to-print poster ("¿Necesitas un taxi?") with your name and contact; click **Print
+poster**. Put it in taxis, at stands and on your website. It only lets the passenger app see
+availability counts and create requests, never your fleet's positions.
+
+If the dashboard warns **"Phones can't reach this server address"**, the address inside the QR is
+one only this computer can open (`localhost` or `127.…`). Fix it before printing: see
+[admin.md](admin.md#troubleshooting).
+
+## Editing fares
+
+In **Fares**, each tier is one card: its name, description and all six amounts, with one **Save**
+button. Next to it, a meter shows what a sample ride costs as you type. Drag **Distance** and
+**Waiting**, and toggle **Booked in app** and **At night** to see the booking fee and night
+surcharge added. If waiting-time billing is off in Settings, the waiting amount is greyed out.
+**Add a tier** is at the bottom; then tick the new tier on the taxis that may serve it.
 
 > **Availability:** fare editing, fleet/driver registration, and driver pairing-QR generation are
 > built into the dashboard today (example tiers are seeded on install). Time-of-day tier rules and

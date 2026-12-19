@@ -165,16 +165,29 @@ export async function createTier(fd: FormData) {
   revalidatePath("/dashboard/fares");
 }
 
-export async function upsertFareParam(fd: FormData) {
+const FARE_UNITS: Record<string, string> = {
+  flagfall: "usd", per_km: "usd/km", per_min_wait: "usd/min",
+  night_surcharge: "usd", booking_fee: "usd", minimum_fare: "usd",
+};
+
+/** Save a whole tier at once: its name, description and every fare amount. */
+export async function saveTier(fd: FormData) {
   await requireUser();
   const supa = createAdminClient();
   const tierId = s(fd, "tier_id");
-  const key = s(fd, "key");
-  const amount = n(fd, "amount") ?? 0;
-  if (!tierId || !key) return;
-  await supa
-    .from("fare_parameter")
-    .upsert({ tier_id: tierId, key, amount }, { onConflict: "tier_id,key" });
+  if (!tierId) return;
+  const name = s(fd, "name");
+  if (name) {
+    await supa.from("fare_tier").update({ name, description: s(fd, "description") }).eq("id", tierId);
+  }
+  const rows = Object.keys(FARE_UNITS).map((key) => ({
+    tier_id: tierId,
+    key,
+    amount: Math.max(0, n(fd, key) ?? 0),
+    unit: FARE_UNITS[key],
+  }));
+  const { error } = await supa.from("fare_parameter").upsert(rows, { onConflict: "tier_id,key" });
+  if (error) throw new Error(error.message);
   revalidatePath("/dashboard/fares");
 }
 

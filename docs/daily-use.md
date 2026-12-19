@@ -7,30 +7,39 @@ trips, settlement, and passenger trust.
 
 ## The dashboard at a glance
 
-After logging in you land on **Overview** — a snapshot of your fleet: taxis on duty, how many are
-available, active trips, and registered drivers. The left nav takes you to each area:
+After signing in you land on **Overview**:
+
+- Four live numbers: taxis **on duty** (and how many lost signal), **free now**, **on a trip**, and
+  **takings today** (trips and kilometres). Click any of them to open the live map.
+- **Trips today**: every trip running now and every one finished today, with driver, plate, tier,
+  how it was paid and what it cost.
+- **Get on the road**: a setup checklist (name your company, set fares, add taxis, add drivers, link
+  a driver's phone) that ticks itself off and disappears once everything is done.
+
+The menu on the left takes you to each area:
 
 | Area | What it's for |
 |---|---|
-| **Live Map** | Every on-duty taxi, its current route, and when it last reported in |
-| **Fleet** | Your taxis |
-| **Drivers** | Your drivers + pairing |
-| **Fares** | Tiers, parameters, and time rules |
-| **Reports** | Per-driver earnings, hours, mileage, trip count, tier mix |
-| **Settings** | Company, fares policy, payments, accounts |
+| **Live map** | Every on-duty taxi, where it is, and when it last reported in |
+| **Taxis** | Your vehicles, the tiers each serves, and whether it's free, on a trip or off duty |
+| **Drivers** | Your drivers, whose phone is linked, and the pairing code |
+| **Fares** | Every amount the meter charges, per tier, with a live price preview |
+| **Reports** | Coming in v0.4 (earnings, hours, mileage, tier mix) |
+| **Settings** | Company, finding a taxi, the meter, payments, riders, and the rider QR poster |
 
 ---
 
-## Monitoring the fleet (Live Map)
+## Monitoring the fleet (Live map)
 
-Each on-duty taxi shows on the map with:
+Each on-duty taxi shows on the map as a label with its plate:
 
-- Its **current position** and the **route** it is driving,
-- A **last-update time** so you can spot a phone that has dropped off the network,
-- Its driver and status (available / on a trip).
+- **Yellow** = free for a ride, **white** = on a trip, **faded grey** = no signal for 2 minutes.
+- The list on the right shows every taxi on duty, free ones first, with speed and when it last
+  reported in. Click one to fly to it; **Show all** frames the whole fleet again.
+- The map refreshes every 4 seconds by itself; you never need to reload.
 
-Taxis update as they move; a stale timestamp usually means that driver lost signal — their trips are
-not lost, they sync when the phone reconnects.
+A faded taxi usually means that driver lost signal. Their trips are not lost: they sync when the
+phone reconnects.
 
 ---
 
@@ -107,7 +116,7 @@ passenger code was verified — so pay disputes are settled from stored data, no
 
 ## A normal shift
 
-1. Drivers go **on duty** in the driver app; they appear on your Live Map.
+1. Drivers go **on duty** in the driver app; they appear on your Live map.
 2. Requests come in and drivers accept them; passengers are matched and tracked.
 3. Trips run on your fares; drivers settle each by cash or QR.
 4. You watch the map, keep an eye on last-update times, and handle any marks.

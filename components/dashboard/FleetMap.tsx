@@ -2,23 +2,43 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/brand";
 
 interface Pos {
   taxi_id: string;
   plate: string;
   lat: number;
   lng: number;
+  speed: number | null;
   available: boolean;
   updated_at: string;
 }
 
+const STALE_MS = 120_000;
+const POLL_MS = 4000;
+
+function state(p: Pos): "free" | "busy" | "stale" {
+  if (Date.now() - new Date(p.updated_at).getTime() > STALE_MS) return "stale";
+  return p.available ? "free" : "busy";
+}
+function ago(iso: string) {
+  const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return `${s}s ago`;
+  const m = Math.round(s / 60);
+  return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
+}
+const LABEL = { free: "Free", busy: "On a trip", stale: "No signal" } as const;
+const CHIP = { free: "go", busy: "busy", stale: "" } as const;
+
 export default function FleetMap() {
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
-  const LRef = useRef<any>(null);
   const markers = useRef<Record<string, any>>({});
-  const [count, setCount] = useState<number | null>(null);
+  const LRef = useRef<any>(null);
+  const fitted = useRef(false);
+  const [list, setList] = useState<Pos[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [, tick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -39,10 +59,12 @@ export default function FleetMap() {
       LRef.current = L;
 
       if (!mapRef.current) {
-        mapRef.current = L.map(mapEl.current).setView([-2.17, -79.92], 13);
+        mapRef.current = L.map(mapEl.current, { zoomControl: false }).setView([-2.17, -79.92], 13);
+        L.control.zoom({ position: "bottomright" }).addTo(mapRef.current);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: "© OpenStreetMap",
           maxZoom: 19,
+          className: "tm-tiles",
         }).addTo(mapRef.current);
       }
 
@@ -51,20 +73,14 @@ export default function FleetMap() {
         const seen = new Set<string>();
         for (const p of positions) {
           seen.add(p.taxi_id);
-          const stale = Date.now() - new Date(p.updated_at).getTime() > 120_000;
-          const popup = `<b>${p.plate}</b><br>${p.available ? "Disponible" : "Ocupado"}${stale ? " · señal perdida" : ""}`;
+          const st = state(p);
+          const html = `<div class="tm-marker ${st === "busy" ? "busy" : ""} ${st === "stale" ? "stale" : ""}"><span class="tm-dot" style="color:${st === "free" ? "#1f9d61" : st === "busy" ? "#4f6bd8" : "#8b909c"}"></span>${p.plate}</div>`;
+          const icon = L.divIcon({ html, className: "", iconSize: [0, 0] });
+          const popup = `<b style="font-family:var(--font-mono)">${p.plate}</b><br>${LABEL[st]}${p.speed ? ` · ${Math.round(Number(p.speed))} km/h` : ""}<br><span style="color:#6b6f7a">Updated ${ago(p.updated_at)}</span>`;
           if (markers.current[p.taxi_id]) {
-            markers.current[p.taxi_id].setLatLng([p.lat, p.lng]).setPopupContent(popup).setOpacity(stale ? 0.4 : 1);
+            markers.current[p.taxi_id].setLatLng([p.lat, p.lng]).setIcon(icon).setPopupContent(popup);
           } else {
-            const icon = L.divIcon({
-              html: `<div style="font-size:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))">🚕</div>`,
-              className: "",
-              iconSize: [30, 30],
-              iconAnchor: [15, 15],
-            });
-            const m = L.marker([p.lat, p.lng], { icon }).addTo(map).bindPopup(popup);
-            m.setOpacity(stale ? 0.4 : 1);
-            markers.current[p.taxi_id] = m;
+            markers.current[p.taxi_id] = L.marker([p.lat, p.lng], { icon }).addTo(map).bindPopup(popup);
           }
         }
         for (const id of Object.keys(markers.current)) {
@@ -73,31 +89,43 @@ export default function FleetMap() {
             delete markers.current[id];
           }
         }
-        setCount(positions.length);
+        // First time we see taxis, frame them all.
+        if (!fitted.current && positions.length > 0) {
+          fitted.current = true;
+          const b = L.latLngBounds(positions.map((p) => [p.lat, p.lng]));
+          map.fitBounds(b, { padding: [60, 60], maxZoom: 15 });
+        }
+        setList(positions);
       };
 
       const poll = async () => {
         try {
           const res = await fetch("/api/fleet/positions", { cache: "no-store" });
+          if (res.status === 401) {
+            setError("Your session ended. Reload the page and sign in again.");
+            return;
+          }
           if (!res.ok) {
-            setError("No se pudieron cargar las posiciones");
+            setError("Couldn't load taxi positions. Retrying…");
             return;
           }
           const { positions } = await res.json();
           setError(null);
           if (!cancelled) render(positions as Pos[]);
         } catch {
-          setError("Error de red");
+          setError("Lost connection to the server. Retrying…");
         }
       };
 
       await poll();
-      timer = setInterval(poll, 4000);
+      timer = setInterval(poll, POLL_MS);
     })();
 
+    const clock = setInterval(() => tick((n) => n + 1), 5000);
     return () => {
       cancelled = true;
       if (timer) clearInterval(timer);
+      clearInterval(clock);
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
@@ -106,15 +134,76 @@ export default function FleetMap() {
     };
   }, []);
 
+  function focus(p: Pos) {
+    mapRef.current?.flyTo([p.lat, p.lng], 16, { duration: 0.8 });
+    markers.current[p.taxi_id]?.openPopup();
+  }
+  function fitAll() {
+    const ps = list ?? [];
+    if (!mapRef.current || ps.length === 0) return;
+    const L = LRef.current;
+    if (L) mapRef.current.fitBounds(L.latLngBounds(ps.map((p) => [p.lat, p.lng])), { padding: [60, 60], maxZoom: 15 });
+  }
+
+  const order = { free: 0, busy: 1, stale: 2 };
+  const sorted = [...(list ?? [])].sort((a, b) => order[state(a)] - order[state(b)] || a.plate.localeCompare(b.plate));
+  const counts = { free: 0, busy: 0, stale: 0 };
+  for (const p of list ?? []) counts[state(p)]++;
+
   return (
-    <div>
-      <div
-        ref={mapEl}
-        style={{ height: "60vh", minHeight: 380, borderRadius: 12, overflow: "hidden", border: "1px solid var(--border)" }}
-      />
-      <p className="tm-muted" style={{ fontSize: 13, marginTop: 10 }}>
-        {error ?? (count === null ? "Cargando…" : `${count} taxi(s) en servicio · se actualiza cada 4 s · atenuado = señal perdida`)}
-      </p>
+    <div className="tm-map-wrap">
+      <div className="tm-map-frame">
+        <div ref={mapEl} style={{ position: "absolute", inset: 0 }} />
+        <div className="tm-map-legend">
+          <span><span className="tm-dot" style={{ color: "#1f9d61" }} /> Free {counts.free}</span>
+          <span><span className="tm-dot" style={{ color: "#4f6bd8" }} /> On a trip {counts.busy}</span>
+          <span><span className="tm-dot" style={{ color: "#8b909c" }} /> No signal {counts.stale}</span>
+        </div>
+        {error && <div className="tm-map-error" role="alert">{error}</div>}
+      </div>
+
+      <aside className="tm-map-side tm-stage">
+        <div style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 16px 10px" }}>
+          <div>
+            <div className="tm-eyebrow" style={{ color: "var(--street-muted)" }}>On duty</div>
+            <div className="tm-meter" style={{ fontSize: 30, color: "var(--accent)", lineHeight: 1.1 }}>{list ? list.length : "–"}</div>
+          </div>
+          <button type="button" onClick={fitAll} className="tm-toggle" title="Show every taxi">
+            <Icon name="overview" size={14} /> Show all
+          </button>
+        </div>
+        <div style={{ position: "relative", zIndex: 1, overflowY: "auto", padding: "0 8px 12px", flex: 1 }}>
+          {list === null ? (
+            <div style={{ padding: 16, color: "var(--street-muted)", fontSize: 13 }}>Loading…</div>
+          ) : list.length === 0 ? (
+            <div style={{ padding: "20px 12px", color: "var(--street-muted)", fontSize: 13.5, lineHeight: 1.5 }}>
+              <div style={{ color: "var(--accent)", marginBottom: 8 }}><Icon name="taxi" size={26} /></div>
+              No taxis on duty. They appear here as soon as a driver starts a shift in the driver app.
+            </div>
+          ) : (
+            sorted.map((p) => {
+              const st = state(p);
+              return (
+                <button key={p.taxi_id} type="button" onClick={() => focus(p)} className="tm-map-item">
+                  <span className="tm-plate" style={{ transform: "scale(.92)", transformOrigin: "left" }}>{p.plate}</span>
+                  <span style={{ marginLeft: "auto", textAlign: "right" }}>
+                    <span className={`tm-chip ${CHIP[st]}`} style={st === "stale" ? { background: "#2a2e37", color: "#8b909c" } : undefined}>
+                      {LABEL[st]}
+                    </span>
+                    <span style={{ display: "block", fontSize: 11.5, color: "var(--street-muted)", marginTop: 4 }}>
+                      {p.speed ? `${Math.round(Number(p.speed))} km/h · ` : ""}{ago(p.updated_at)}
+                    </span>
+                  </span>
+                </button>
+              );
+            })
+          )}
+        </div>
+        <div style={{ position: "relative", zIndex: 1, padding: "10px 16px 14px", fontSize: 11.5, color: "var(--street-muted)", borderTop: "1px solid var(--asphalt-line)" }}>
+          <span className="tm-dot live" style={{ display: "inline-block", color: "#4fd197", marginRight: 7, verticalAlign: "middle" }} />
+          Live · updates every {POLL_MS / 1000} s
+        </div>
+      </aside>
     </div>
   );
 }

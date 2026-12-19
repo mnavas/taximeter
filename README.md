@@ -10,6 +10,15 @@ passengers use two dedicated mobile apps that sync to *that company's* server.
 > cost. The project is funded by **paid setup/hosting help** and the **companion driver & passenger
 > apps** (free to use; their source is commercial). No commissions, ever.
 
+![Live map](docs/screenshots/map.png)
+
+| | |
+|---|---|
+| ![Overview](docs/screenshots/overview.png) | ![Fares with a live meter preview](docs/screenshots/fares.png) |
+| **Overview**: who's on duty, free, on a trip, and today's takings | **Fares**: every amount, with a meter that prices a sample ride as you type |
+| ![Linking a driver's phone](docs/screenshots/pairing.png) | ![Sign-in](docs/screenshots/login.png) |
+| **Link a phone**: pick driver and taxi, the driver scans once | **Sign-in** |
+
 ---
 
 ## The three pieces
@@ -47,8 +56,12 @@ central cloud. Each install is an island.
 
 ## Status
 
-Early development (v0.0.0): self-hosted Docker stack, management CLI, database schema, and the admin
-dashboard skeleton are in place. Fleet, fares, dispatch, and the mobile apps follow in v0.1+.
+v0.2.1: the self-hosted stack, management CLI, company dashboard (overview, live map, taxis, drivers
+with QR phone linking, fares, settings with a printable rider QR) and dispatch (ride request →
+accept with ETA) are built. Reports arrive in v0.4. See [CHANGELOG.md](CHANGELOG.md).
+
+Start it with `./taximeter start`: it prints a link for this computer and one for phones and other
+devices on your network.
 
 ---
 

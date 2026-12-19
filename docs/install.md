@@ -86,11 +86,16 @@ When it finishes you'll see something like:
 ```
 ✓ Taximeter is running!
 
-  Dashboard: http://your-server:3000/dashboard
-  Studio:    http://your-server:3001
+  On this computer:  http://localhost:3000/dashboard        company dashboard
+  On your network:   http://192.168.1.20:3000/dashboard     from another computer or tablet
+                     http://192.168.1.20:3000               the server address the driver and passenger apps use
+  Database admin:    http://localhost:3001                  keep private
 ```
 
-Open the Dashboard link and log in.
+Open a dashboard link and sign in. `./taximeter hostname` prints these links again any time.
+
+The **On your network** address is the one inside every QR code, so phones must be able to open it.
+If it isn't right, see [admin.md → Troubleshooting](admin.md#troubleshooting).
 
 ---
 
@@ -136,20 +141,20 @@ night surcharge from 22:00 to 06:00. See [fleet-and-fares.md](fleet-and-fares.md
 
 ## Step 5 — Register drivers and taxis
 
-Go to **Drivers** and **Fleet**:
+Go to **Taxis** and **Drivers** and use **Add a taxi** / **Add a driver**:
 
-- **Taxis** — plate, make/model, color, photo, and which tiers each vehicle may serve.
-- **Drivers** — name, photo, licence, phone, and (if you use per-driver payment) their payment QR.
+- **Taxis**: plate, make/model, colour, photo, and which tiers each vehicle may serve.
+- **Drivers**: name, photo, licence, phone, and (if you use per-driver payment) their payment account.
 
-Then generate a **pairing QR** for each driver. The driver scans it once in the driver app to link
+Then, in **Drivers → Link a driver's phone**, pick the driver and taxi and click **Show code**. The driver scans it once in the driver app to link
 their phone to your server and their taxi. See [fleet-and-fares.md](fleet-and-fares.md).
 
 ---
 
 ## Step 6 — Share your passenger QR
 
-Passengers hail your company by scanning your **public company QR** (print it inside taxis, at
-stands, on your website). It points their app at your server. From there they see how many taxis are
+Passengers hail your company by scanning your **public company QR**. In **Settings → Your rider QR**,
+click **Print poster** and put it inside taxis, at stands and on your website. It points their app at your server. From there they see how many taxis are
 available nearby and can request a ride.
 
 ---
@@ -157,8 +162,8 @@ available nearby and can request a ride.
 ## Step 7 — Test before going live
 
 1. Open the Dashboard and confirm your fares, tiers, drivers, and taxis look right.
-2. Pair one driver phone and bring it on duty — confirm the taxi appears on the **Live Map** with a
-   recent update time.
+2. Pair one driver phone and bring it on duty — confirm the taxi appears on the **Live map** with a
+   recent update time, and the Overview's checklist reaches the end.
 3. From the passenger app, request a ride and confirm the driver receives and can accept it.
 4. Complete a trip and confirm it appears under the driver's history with the correct tier and fare.
 
