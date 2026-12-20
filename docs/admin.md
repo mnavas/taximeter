@@ -30,13 +30,16 @@ All management runs through one command (`taximeter` on Windows):
 
 ## Ports
 
-| Port | Service | Access |
-|---|---|---|
-| 3000 | Taximeter dashboard | Admin (and the apps hit the API) |
-| 3001 | Supabase Studio | Database admin UI — keep private |
-| 8000 | Supabase API (Kong) | Used by the dashboard and the apps |
+| Default port | Service | Access | Setting in `.env` |
+|---|---|---|---|
+| 3000 | Taximeter dashboard and the phone apps' API | Staff, drivers' and riders' phones | `WEB_PORT` |
+| 3001 | Supabase Studio | Database admin UI — keep private | `STUDIO_PORT` |
+| 8000 | Supabase API (Kong) | Used by the dashboard | `API_PORT` |
+| 8443 | Supabase API over https | Optional | `API_HTTPS_PORT` |
 
-Expose 3000 (and your API) to the internet for the apps to reach; keep 3001 private.
+If a port is already taken when you install, the installer picks the next free one and saves it
+in `.env`; `./taximeter start` prints the links with the ports in use. Expose the dashboard port
+to the internet for the apps to reach from mobile data; keep Studio private.
 
 ---
 

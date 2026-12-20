@@ -147,15 +147,23 @@ Go to **Taxis** and **Drivers** and use **Add a taxi** / **Add a driver**:
 - **Drivers**: name, photo, licence, phone, and (if you use per-driver payment) their payment account.
 
 Then, in **Drivers → Link a driver's phone**, pick the driver and taxi and click **Show code**. The driver scans it once in the driver app to link
-their phone to your server and their taxi. See [fleet-and-fares.md](fleet-and-fares.md).
+their phone to your server and their taxi. If the camera can't read it, the driver taps **Escribir el código** and types the
+server address and the short code shown under the QR (like `K7Q2-M9XD`). See [fleet-and-fares.md](fleet-and-fares.md).
 
 ---
 
 ## Step 6 — Share your passenger QR
 
 Passengers hail your company by scanning your **public company QR**. In **Settings → Your rider QR**,
-click **Print poster** and put it inside taxis, at stands and on your website. It points their app at your server. From there they see how many taxis are
-available nearby and can request a ride.
+click **Print poster** and put it inside taxis, at stands and on your website. The QR is a link to your server's
+`/rider` page:
+
+- Scanned in the **Taximeter app**, it adds your company. From there riders see how many taxis are free nearby,
+  request one, follow it, and get a receipt at the end.
+- Scanned with the **phone's own camera**, it opens a page with your company's phone number. Nobody has to install
+  anything to get a taxi.
+
+Set your company's phone number in **Settings** so that page (and the app's "Llamar a la central") can show it.
 
 ---
 
@@ -164,8 +172,9 @@ available nearby and can request a ride.
 1. Open the Dashboard and confirm your fares, tiers, drivers, and taxis look right.
 2. Pair one driver phone and bring it on duty — confirm the taxi appears on the **Live map** with a
    recent update time, and the Overview's checklist reaches the end.
-3. From the passenger app, request a ride and confirm the driver receives and can accept it.
-4. Complete a trip and confirm it appears under the driver's history with the correct tier and fare.
+3. From the rider app, request a ride and confirm the driver receives and can accept it, and that the rider sees
+   the plate and the code.
+4. Run a short trip on the driver's meter, take payment, and confirm the rider's receipt shows the same total.
 
 ---
 
@@ -182,7 +191,6 @@ power loss. Wait a couple of minutes after the machine starts, then check the Da
 - Fares, tiers, drivers, taxis, pairing → [fleet-and-fares.md](fleet-and-fares.md)
 - Backups, updates, SMTP, troubleshooting, CLI → [admin.md](admin.md)
 
-> **Note on availability:** the server, admin dashboard (fleet, drivers, fares, settings), live fleet
-> map, QR pairing, availability counts, and dispatch (ride request → accept with ETA) are built. The
-> driver and passenger apps are rolling out, with the in-trip meter and settlement next — this guide
-> describes the full product so your setup is ready as each piece lands.
+> **Note on availability:** the server, dashboard, live map, QR pairing, dispatch, the driver's meter
+> and payment, and the rider's request-to-receipt flow are built (server 0.3.0, apps 1.0.0). Trip
+> lists and reports on the dashboard arrive in v0.4.

@@ -51,14 +51,18 @@ central cloud. Each install is an island.
 | [Daily Use](docs/daily-use.md) | Running dispatch: fleet map, requests, trips, settlement, trust |
 | [Fleet & Fares](docs/fleet-and-fares.md) | Tiers, fare amounts, time rules, taxis, drivers, QR pairing |
 | [Administration & Maintenance](docs/admin.md) | Backups, updates, SMTP, troubleshooting, CLI reference |
+| [Phone-app API](docs/app-api.md) | The endpoints the driver and rider apps call |
 
 ---
 
 ## Status
 
-v0.2.1: the self-hosted stack, management CLI, company dashboard (overview, live map, taxis, drivers
-with QR phone linking, fares, settings with a printable rider QR) and dispatch (ride request →
-accept with ETA) are built. Reports arrive in v0.4. See [CHANGELOG.md](CHANGELOG.md).
+v0.3.0: the self-hosted stack, management CLI, company dashboard (overview, live map, taxis, drivers
+with QR phone linking, fares, settings with a printable rider QR), dispatch (ride request → accept
+with ETA → rider's code check) and the **meter**: the driver app prices each ride with your tiers,
+the server recalculates and saves it with its route, and the rider gets a receipt. Riders without
+the app scan the same QR and get your phone number. Reports arrive in v0.4. See
+[CHANGELOG.md](CHANGELOG.md).
 
 Start it with `./taximeter start`: it prints a link for this computer and one for phones and other
 devices on your network.

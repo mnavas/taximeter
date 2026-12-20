@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.3.0 — "On the meter" (2026-12-20)
+
+The driver and rider apps (1.0.0, private) now run a whole ride on this server: request,
+pickup, meter, payment, receipt. After pulling, run `./taximeter update` once (it applies
+the new database migration and saves your network address for the startup links).
+
+### Rides and the meter
+- **Trips are saved from the driver's phone** (`PUT /api/driver/trips`): street hails and
+  booked rides, sent again safely after a dead zone. **The server prices every trip** from
+  your tiers (flagfall, km, waiting, booking fee, night surcharge in your time zone, minimum
+  fare) and keeps the total, how it was made, the tier, the payment and the route.
+- **Rider's code check:** riders read a 6-digit code aloud; the driver types it in the app.
+  Drivers never receive the code.
+- **Riders follow their ride** by phase (searching, coming, riding, done, cancelled,
+  expired), can **cancel** until they get in, and get a **receipt** and a ride history.
+- Requests now expire on time, carry the tier the rider wants, and show drivers the
+  rider's record (rides done, unpaid marks). A rider can't open two rides at once.
+- Drivers see today's takings (cash, QR, unpaid) in their time zone.
+- New endpoints, documented in [docs/app-api.md](docs/app-api.md): driver config,
+  dispatch, verify, trips; rider config, trips, cancel; health.
+
+### The app is optional for riders
+- The rider QR is now a link to your server's **`/rider` page**. In the Taximeter app it
+  adds your company; with a plain phone camera it shows your company's phone number to call.
+
+### Linking drivers' phones
+- The pairing code is short (`K7Q2-M9XD`) and shown under the QR with the server address,
+  so a driver can type it when the camera can't read it. Case and the dash don't matter.
+
+### Install and update
+- **Free ports:** the installer takes the next free port when 3000, 8000, 3001 or 8443 is
+  in use, and saves it in `.env` (`WEB_PORT`, `API_PORT`, `STUDIO_PORT`, `API_HTTPS_PORT`).
+- **Startup links:** the container prints the link for this computer and the network
+  address phones use.
+- The "Supabase did not become ready" warning on every install is gone (the check didn't
+  send the API key). The database admin panel (Studio) can open tables again.
+- `.env` is no longer copied into the image (`.dockerignore`), and is readable only by
+  its owner. The public settings reach the build properly.
+- Fonts are bundled instead of fetched from Google at build time, so builds work offline.
+- `npm run lint` works again.
+- A health check for the web container (`/api/health`).
+
 ## 0.2.1 — "Night shift" (2026-12-19)
 
 A new look for the company dashboard, and fixes that matter for every real install.

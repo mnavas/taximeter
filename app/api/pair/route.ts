@@ -54,7 +54,9 @@ export async function POST(req: Request) {
 
   // ── Driver ───────────────────────────────────────────────────────────────
   if (body.kind === "driver") {
-    const code = body.pairing_token;
+    // Typed codes arrive in any case, with or without the dash
+    const typed = (body.pairing_token ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const code = /^[A-Z0-9]{8}$/.test(typed) ? `${typed.slice(0, 4)}-${typed.slice(4)}` : body.pairing_token;
     if (!code) {
       return NextResponse.json({ error: "missing pairing_token" }, { status: 400 });
     }

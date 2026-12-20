@@ -105,6 +105,13 @@ export default function PairingTool({ drivers, taxis }: { drivers: Opt[]; taxis:
               <li>It opens the camera: <em>“Escanea el QR de tu central”</em></li>
               <li>Point it at this code — done</li>
             </ol>
+            <div style={{ marginTop: 14, fontSize: 13, color: "var(--street-muted)" }}>
+              Camera can&apos;t read it? Tap <em>“Escribir el código”</em> and type:
+              <div style={{ display: "flex", gap: 18, flexWrap: "wrap", marginTop: 6 }}>
+                <span>Server <span className="mono" style={{ color: "#fff", fontSize: 15 }}>{result.server.replace(/^https?:\/\//, "")}</span></span>
+                <span>Code <span className="mono" style={{ color: "var(--accent)", fontSize: 19, fontWeight: 700, letterSpacing: 1 }}>{result.code}</span></span>
+              </div>
+            </div>
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
               <span className={`tm-chip ${expired ? "stop" : "yellow"}`}>
                 <Icon name="clock" size={13} /> {expired ? "Expired — make a new one" : `Expires in ${fmt(left ?? 0)}`}

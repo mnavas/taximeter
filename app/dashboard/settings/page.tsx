@@ -44,8 +44,10 @@ export default async function SettingsPage() {
   const c = (data ?? {}) as Partial<Company>;
   const company = c.name ?? "Taxi company";
 
+  // A link, not JSON: a phone's own camera opens the /rider page (how to get a
+  // taxi, the phone number); the Taximeter app reads the same link and connects.
   const passengerQr = await QRCode.toDataURL(
-    JSON.stringify({ t: "taximeter.passenger", server: APP_URL, company }),
+    `${APP_URL.replace(/\/+$/, "")}/rider`,
     { width: 520, margin: 1, color: { dark: "#121419", light: "#ffffff" } }
   );
 
@@ -158,7 +160,7 @@ export default async function SettingsPage() {
                 <span className="tm-display" style={{ fontSize: 22 }}>{company}</span>
               </div>
               <div className="tm-display" style={{ fontSize: 29, lineHeight: 1.05, margin: "18px 0 6px" }}>¿Necesitas un taxi?</div>
-              <div style={{ fontSize: 15, color: "#4a4e57" }}>Need a taxi? Scan with the Taximeter app.</div>
+              <div style={{ fontSize: 15, color: "#4a4e57" }}>Escanea con la app Taximeter o con la cámara.</div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={passengerQr} alt="Rider QR" width={240} height={240} style={{ display: "block", margin: "18px auto 10px" }} />
               {c.contact && <div className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{c.contact}</div>}

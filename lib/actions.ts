@@ -116,6 +116,7 @@ export interface PairingResult {
   expiresAt: string;
   qrDataUrl: string;
   company: string;
+  server: string;
 }
 
 /** Create a one-time pairing code for a driver+taxi and render its QR. */
@@ -126,7 +127,11 @@ export async function generateDriverPairing(
   await requireUser();
   const supa = createAdminClient();
 
-  const code = crypto.randomBytes(16).toString("hex");
+  // Short enough to type when the phone can't read the screen (K7Q2-M9XD): no
+  // look-alike characters, single use, valid 15 minutes.
+  const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const raw = Array.from(crypto.randomBytes(8), (b) => ALPHABET[b % ALPHABET.length]).join("");
+  const code = `${raw.slice(0, 4)}-${raw.slice(4)}`;
   const { data, error } = await supa
     .from("pairing_code")
     .insert({ code, driver_id: driverId, taxi_id: taxiId })
@@ -147,7 +152,7 @@ export async function generateDriverPairing(
   });
   const qrDataUrl = await QRCode.toDataURL(payload, { width: 320, margin: 1 });
 
-  return { code, expiresAt: data.expires_at as string, qrDataUrl, company };
+  return { code, expiresAt: data.expires_at as string, qrDataUrl, company, server: APP_URL };
 }
 
 // ── Fares ─────────────────────────────────────────────────────────────────

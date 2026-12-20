@@ -38,5 +38,6 @@ export async function POST(req: Request) {
   if (!row?.won) {
     return NextResponse.json({ error: "request already taken or expired" }, { status: 409 });
   }
-  return NextResponse.json({ ok: true });
+  const { data: trip } = await supa.from("trip").select("id").eq("request_id", b.request_id).maybeSingle();
+  return NextResponse.json({ ok: true, trip_id: trip?.id ?? null });
 }

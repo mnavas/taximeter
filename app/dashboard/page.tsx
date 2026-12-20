@@ -32,6 +32,7 @@ function timeIn(tz: string, iso: string) {
 
 export default async function OverviewPage() {
   const supa = createAdminClient();
+  // eslint-disable-next-line react-hooks/purity -- server page, rendered once per request
   const since = new Date(Date.now() - 36 * 3600_000).toISOString();
   const [company, positions, taxis, drivers, tiers, params, devices, trips] = await Promise.all([
     supa.from("company").select("name, timezone").limit(1).maybeSingle(),
@@ -51,6 +52,7 @@ export default async function OverviewPage() {
 
   const tz = company.data?.timezone || "America/Guayaquil";
   const companyName = company.data?.name ?? "your company";
+  // eslint-disable-next-line react-hooks/purity -- server page, rendered once per request
   const now = Date.now();
   const onDuty = (positions.data ?? []).filter((p) => p.on_duty);
   const live = onDuty.filter((p) => now - new Date(p.updated_at).getTime() < STALE_MS);

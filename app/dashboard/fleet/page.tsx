@@ -21,6 +21,7 @@ export default async function FleetPage() {
   const tierName = (id: string) => tierList.find((t) => t.id === id)?.name ?? "—";
   const driverName = (id: string | null) => (drivers ?? []).find((d) => d.id === id)?.name ?? null;
   const pos = new Map((positions ?? []).map((p) => [p.taxi_id, p]));
+  // eslint-disable-next-line react-hooks/purity -- server page, rendered once per request
   const now = Date.now();
 
   function liveStatus(t: Taxi) {

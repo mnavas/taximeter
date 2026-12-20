@@ -118,6 +118,9 @@ Phones join your server by scanning a QR — no app-store account linking, no ce
 4. The app receives a scoped token, learns which taxi it's bound to, and downloads your current fare
    config (so the meter works even offline). The driver's row now says **Phone linked**.
 
+Camera can't read it? Under the QR the dashboard shows the server address and a short code
+(`K7Q2-M9XD`); the driver taps **Escribir el código** and types both. Case and the dash don't matter.
+
 A code works once and shows a countdown until it expires; **New code** makes another. The phone's
 token is long-lived. Revoking one lost phone from the dashboard isn't built yet.
 
