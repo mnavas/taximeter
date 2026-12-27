@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     p.select_option("#c-city", "cuenca"); p.select_option("#c-rate", "Día")
     assert p.inner_text("#c-total") == "$2.24"
     p.select_option("#c-city", "bogota"); assert "." in p.inner_text("#c-total"); p.select_option("#c-city", "cuenca"); shot("home", True)
-    for path in ["empresas.html", "tarifas/index.html", "tarifas/quito.html", "tarifas/bogota.html"]:
+    for path in ["empresas.html", "privacidad.html", "tarifas/index.html", "tarifas/quito.html", "tarifas/bogota.html"]:
         p.goto(f"{W}/{path}"); p.wait_for_timeout(300); shot(re.sub(r"\W", "_", path), True)
     assert "sin confirmar" in open("tarifas/quito.html").read()
 

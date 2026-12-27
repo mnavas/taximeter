@@ -20,6 +20,7 @@ After pulling, run `./taximeter update` once: it applies a database migration th
 - **A ride checker** for passengers: measures a ride with the phone's GPS and compares it with what
   was charged. No account; location never leaves the phone; works offline.
 - The page for taxi companies moved to `empresas.html`.
+- `privacidad.html`: what the driver app keeps, where, and how to delete it.
 
 ### Corrected
 - The documentation and website promised passenger ratings, clearing marks from the dashboard, sending

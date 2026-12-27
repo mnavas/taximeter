@@ -23,7 +23,7 @@ def page(path, title, desc, body, stage="", up="", app=False, extra=""):
     nav = f'''<nav aria-label="Principal"><a class="brand" href="{up}index.html"><img src="{up}assets/icon.svg" width="32" height="32" alt="">Taxímetro</a>
 <a href="{up}medidor.html">Medir un viaje</a><a href="{up}tarifas/index.html">Tarifas</a><a href="{up}empresas.html">Cooperativas</a><a href="https://mnavas.github.io/">Developer</a></nav>'''
     foot = f'''<footer><div class="wrap"><p>Los valores son una referencia. El único cobro válido es el del taxímetro autorizado del taxi o la tarifa oficial de tu ciudad.</p>
-<p><a href="{up}tarifas/index.html">Tarifas y fuentes</a> · <a href="https://github.com/mnavas/taximeter">Código abierto (MIT)</a> · <a href="{MAIL}Tax%C3%ADmetro">Escríbeme</a></p></div></footer>'''
+<p><a href="{up}tarifas/index.html">Tarifas y fuentes</a> · <a href="https://github.com/mnavas/taximeter">Código abierto (MIT)</a> · <a href="{up}privacidad.html">Privacidad de la app</a> · <a href="{MAIL}Tax%C3%ADmetro">Escríbeme</a></p></div></footer>'''
     out = f'''<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{BASE}{path.replace('index.html', '')}">
@@ -128,6 +128,15 @@ for c in CITIES:
          f'''<div class="hero"><div><h1>Taxi en <em>{e(c["city"])}</em></h1><p>{"Un" if c["status"] == "confirmada" else "Con la tarifa de " + c["since"] + ", un"} viaje de 5 km con 4 minutos de espera{"" if len(r) == 1 else " de día"} cuesta alrededor de {money(five, c)}. La carrera mínima es de {money(r[0]["minimum"], c)}.</p></div>{calc("../", c["id"])}</div>''',
          up="../", extra=SCRIPT.format("../"))
 
-urls = ["", "medidor.html", "empresas.html", "tarifas/"] + [f'tarifas/{c["id"]}.html' for c in CITIES]
+page("privacidad.html", "Privacidad de la app Taximeter Conductor", "Qué guarda la app Taximeter Conductor, dónde queda y cómo borrarlo.",
+     f'''<section><div class="wrap"><p>Vigente desde el 27 de diciembre de 2026. Responsable de la app: Mario Navas, <a href="{MAIL}Privacidad">por correo</a>.</p>
+<h2 style="margin-top:34px">Si trabajas por tu cuenta</h2><p>Tus carreras, gastos, kilómetros, nombre y placa se guardan solo en tu teléfono. La app no los envía a nadie. No hay cuenta, anuncios ni seguimiento. Si compartes tu mes, tú eliges a quién.</p>
+<h2 style="margin-top:34px">Si trabajas con una cooperativa o empresa</h2><p>Cuando escaneas su código, la app envía al servidor de esa cooperativa tu ubicación mientras estás en servicio, vas a recoger a alguien o llevas a un pasajero. También envía cada carrera: ruta, distancia, tiempo, valor y forma de pago. Esa cooperativa guarda los datos y decide cuánto tiempo.</p>
+<h2 style="margin-top:34px">Ubicación con la pantalla apagada</h2><p>La app usa tu ubicación para medir la carrera y tus kilómetros sin pasajero. Empieza cuando tú inicias el turno o la carrera y sigue con la pantalla apagada o con otra app abierta. Mientras lo hace ves una notificación. Se detiene cuando terminas.</p>
+<h2 style="margin-top:34px">Cámara y notificaciones</h2><p>La cámara solo lee el código de tu cooperativa; no guarda fotos. Las notificaciones avisan de pedidos y muestran que el taxímetro sigue en marcha.</p>
+<h2 style="margin-top:34px">Cómo borrar tus datos</h2><p>Puedes borrar cada anotación en “Mi cuaderno”. Al borrar los datos de la app en los ajustes de Android se borra todo lo que hay en el teléfono. Si Android hace copias de seguridad en tu cuenta de Google, esa copia se borra desde tu cuenta. Para los datos enviados a una cooperativa, pídeselo a ella.</p></div></section>''',
+     '''<div style="padding:26px 0 44px"><h1 style="font-size:clamp(32px,5vw,48px)">Privacidad de la app del conductor</h1></div>''')
+
+urls = ["", "medidor.html", "empresas.html", "privacidad.html", "tarifas/"] + [f'tarifas/{c["id"]}.html' for c in CITIES]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls) + "</urlset>\n")
 print(f"{len(CITIES)} cities")
