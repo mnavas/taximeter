@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.0 — "Cuentas claras" (2026-12-27)
+
+After pulling, run `./taximeter update` once: it applies a database migration that Reports needs.
+
+### Reports
+- **Reportes** replaces the "Soon" page: takings (cash, QR, unpaid), trips, kilometres and hours on
+  the meter, per driver, per taxi and per tier, for any dates up to a year. Totals per day and trips
+  per hour of the day.
+- **CSV download** of every trip in the period, for Excel.
+
+### The dashboard is in Spanish
+- Every page, message and form. It was in English, which most taxi cooperatives in the countries it's
+  made for can't use. New installs get the example tiers "Económico" and "SUV".
+
+### New public pages
+- **[¿Cuánto debería costar tu taxi?](https://mnavas.github.io/taximeter/)**: fares of six cities in
+  Ecuador and Colombia, each with its source and the date it was checked, and a calculator.
+- **A ride checker** for passengers: measures a ride with the phone's GPS and compares it with what
+  was charged. No account; location never leaves the phone; works offline.
+- The page for taxi companies moved to `empresas.html`.
+
+### Corrected
+- The documentation and website promised passenger ratings, clearing marks from the dashboard, sending
+  a payment receipt to the driver, and an editor for time-of-day rules. None of these exist yet, and
+  the text now says so.
+- Plates are escaped on the live map.
+
 ## 0.3.0 — "On the meter" (2026-12-20)
 
 The driver and rider apps (1.0.0, private) now run a whole ride on this server: request,

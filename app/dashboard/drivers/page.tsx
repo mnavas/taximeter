@@ -10,11 +10,11 @@ export const dynamic = "force-dynamic";
 function ago(iso: string | null) {
   if (!iso) return null;
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (m < 2) return "just now";
-  if (m < 60) return `${m} min ago`;
+  if (m < 2) return "ahora mismo";
+  if (m < 60) return `hace ${m} min`;
   const h = Math.round(m / 60);
-  if (h < 48) return `${h} h ago`;
-  return `${Math.round(h / 24)} days ago`;
+  if (h < 48) return `hace ${h} h`;
+  return `hace ${Math.round(h / 24)} días`;
 }
 
 export default async function DriversPage() {
@@ -39,40 +39,40 @@ export default async function DriversPage() {
     <section>
       <div className="tm-page-head tm-in">
         <div>
-          <h1 className="tm-h1">Drivers</h1>
+          <h1 className="tm-h1">Conductores</h1>
           <p>
             {list.length === 0
-              ? "Add your drivers, then link each one's phone with a QR scan."
-              : `${list.length} driver${list.length === 1 ? "" : "s"}, ${phoneOf.size} with a linked phone.`}
+              ? "Agrega a tus conductores y vincula el teléfono de cada uno con un código QR."
+              : `${list.length} conductor${list.length === 1 ? "" : "es"}, ${phoneOf.size} con teléfono vinculado.`}
           </p>
         </div>
-        <a href="#pair" className="tm-btn-ghost"><Icon name="qr" size={16} /> Link a phone</a>
+        <a href="#pair" className="tm-btn-ghost"><Icon name="qr" size={16} /> Vincular un teléfono</a>
       </div>
 
       <details className="tm-add tm-in tm-in-1" open={list.length === 0} style={{ marginBottom: 16 }}>
         <summary>
-          <span className="tm-btn"><Icon name="plus" size={17} /> Add a driver</span>
+          <span className="tm-btn"><Icon name="plus" size={17} /> Agregar conductor</span>
         </summary>
         <div className="tm-add-body tm-card tm-card-pad" style={{ marginTop: 12 }}>
           <form action={createDriver} style={{ display: "grid", gap: 16 }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 12 }}>
-              <label className="tm-field"><span>Full name *</span><input className="tm-input" name="name" placeholder="Carla Mendoza" required /></label>
-              <label className="tm-field"><span>Licence no.</span><input className="tm-input mono" name="licence_no" placeholder="G-482211" /></label>
-              <label className="tm-field"><span>Phone</span><input className="tm-input" name="phone" type="tel" placeholder="0991 234 567" /></label>
+              <label className="tm-field"><span>Nombre completo *</span><input className="tm-input" name="name" placeholder="Carla Mendoza" required /></label>
+              <label className="tm-field"><span>Licencia</span><input className="tm-input mono" name="licence_no" placeholder="G-482211" /></label>
+              <label className="tm-field"><span>Teléfono</span><input className="tm-input" name="phone" type="tel" placeholder="0991 234 567" /></label>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 12 }}>
               <label className="tm-field">
-                <span>Payment account <small>(optional)</small></span>
+                <span>Cuenta para cobros <small>(opcional)</small></span>
                 <input className="tm-input" name="payment_account_label" placeholder="Banco Pichincha · 2200…" />
-                <small>Shown to riders who pay by QR, when payments go to each driver.</small>
+                <small>La ven los pasajeros que pagan con QR, cuando el pago va a cada conductor.</small>
               </label>
               <label className="tm-field">
-                <span>Photo <small>(optional)</small></span>
+                <span>Foto <small>(opcional)</small></span>
                 <input className="tm-input" name="photo" type="file" accept="image/*" />
-                <small>Riders see it when their taxi is on the way.</small>
+                <small>Los pasajeros la ven cuando su taxi va en camino.</small>
               </label>
             </div>
-            <div><SubmitButton icon="plus" pending="Adding…" done="Driver added">Add driver</SubmitButton></div>
+            <div><SubmitButton icon="plus" pending="Agregando…" done="Conductor agregado">Agregar conductor</SubmitButton></div>
           </form>
         </div>
       </details>
@@ -95,7 +95,7 @@ export default async function DriversPage() {
                       {[d.licence_no && <span key="l" className="mono">{d.licence_no}</span>, d.phone].filter(Boolean).map((x, i) => (
                         <span key={i}>{i > 0 && " · "}{x}</span>
                       ))}
-                      {!d.licence_no && !d.phone && "No licence or phone on file"}
+                      {!d.licence_no && !d.phone && "Sin licencia ni teléfono registrados"}
                     </div>
                   </div>
                   <div style={{ fontSize: 13 }}>
@@ -104,26 +104,26 @@ export default async function DriversPage() {
                         <span className="tm-tile go" style={{ width: 30, height: 30, borderRadius: 9 }}><Icon name="phone" size={15} /></span>
                         <span>
                           <span style={{ display: "block", fontWeight: 600 }}>
-                            Phone linked{plate(phone.taxi_id) ? <> · <span className="mono">{plate(phone.taxi_id)}</span></> : null}
+                            Teléfono vinculado{plate(phone.taxi_id) ? <> · <span className="mono">{plate(phone.taxi_id)}</span></> : null}
                           </span>
-                          <span className="tm-muted" style={{ fontSize: 12 }}>Seen {ago(phone.last_seen_at ?? phone.paired_at)}</span>
+                          <span className="tm-muted" style={{ fontSize: 12 }}>Visto {ago(phone.last_seen_at ?? phone.paired_at)}</span>
                         </span>
                       </span>
                     ) : (
                       <span className="tm-muted" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                         <span className="tm-tile" style={{ width: 30, height: 30, borderRadius: 9, background: "#efece5" }}><Icon name="phone" size={15} /></span>
-                        No phone yet
+                        Sin teléfono
                       </span>
                     )}
                   </div>
-                  {d.status === "active" ? <span className="tm-chip go">Active</span> : <span className="tm-chip stop">Suspended</span>}
+                  {d.status === "active" ? <span className="tm-chip go">Activo</span> : <span className="tm-chip stop">Suspendido</span>}
                   <form action={toggleDriverStatus}>
                     <input type="hidden" name="id" value={d.id} />
                     <input type="hidden" name="status" value={d.status} />
                     {d.status === "active" ? (
-                      <SubmitButton ghost className="danger" icon="pause" pending="…" done="">Suspend</SubmitButton>
+                      <SubmitButton ghost className="danger" icon="pause" pending="…" done="">Suspender</SubmitButton>
                     ) : (
-                      <SubmitButton ghost className="good" icon="play" pending="…" done="">Reactivate</SubmitButton>
+                      <SubmitButton ghost className="good" icon="play" pending="…" done="">Reactivar</SubmitButton>
                     )}
                   </form>
                 </div>
@@ -137,10 +137,9 @@ export default async function DriversPage() {
         <div className="tm-card-pad" style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
           <span className="tm-tile ink"><Icon name="qr" size={20} /></span>
           <div>
-            <h2 className="tm-h2">Link a driver&apos;s phone</h2>
+            <h2 className="tm-h2">Vincular el teléfono de un conductor</h2>
             <p className="tm-muted" style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5 }}>
-              Pick who is driving which taxi, then have them scan the code in the <strong>Taximeter Driver</strong> app.
-              The code works once and expires after a while.
+              Elige quién maneja qué taxi y pídele que escanee el código en la app <strong>Taximeter Conductor</strong>. El código sirve una sola vez y vence en unos minutos.
             </p>
           </div>
         </div>

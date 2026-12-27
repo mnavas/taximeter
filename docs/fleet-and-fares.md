@@ -7,8 +7,8 @@ taxis, drivers, and pairing phones by QR.
 
 ## Service tiers
 
-A **tier** is a class of service — for example **Economy**, **Shared**, **SUV**, **Luxury**. You
-define as many as you like in **Fares**. Taximeter seeds **Economy** and **SUV** as examples on
+A **tier** is a class of service — for example **Económico**, **Shared**, **SUV**, **Luxury**. You
+define as many as you like in **Fares**. Taximeter seeds **Económico** and **SUV** as examples on
 install.
 
 Each taxi declares which tiers it may serve (an SUV might serve both *SUV* and *Economy*). A driver
@@ -53,7 +53,11 @@ In **Settings** you choose whether to bill waiting time at all:
 
 ## Time rules
 
-Attach rules to a tier so availability or surcharges depend on the hour and day:
+> The dashboard has no editor for these rules yet; they are rows in the `tier_time_rule` table
+> (Studio, port 3001). Without rules, a tier is always offered, and its night surcharge applies from
+> 22:00 to 06:00.
+
+Rules make a tier's availability or surcharge depend on the hour and day:
 
 - **Availability window** — the tier is only offerable within the window.
   *Example:* `Luxury` available `20:00–04:00`.

@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Builds the public pages from tarifas/tarifas.json. Run after changing a fare: python3 site/build.py"""
+import html
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BASE = "https://mnavas.github.io/taximeter/"
+DATA = json.loads((ROOT / "tarifas/tarifas.json").read_text())
+CITIES = DATA["cities"]
+MAIL = "mailto:warionv@gmail.com?subject="
+FIX = "https://github.com/mnavas/taximeter/issues/new?title=Tarifa%20de%20"
+e = html.escape
+
+
+def money(n, c):
+    if c["decimals"]:
+        return f'{c["symbol"]}{n:.2f}'
+    return c["symbol"] + f"{round(n):,}".replace(",", ".")
+
+
+def page(path, title, desc, body, stage="", up="", app=False, extra=""):
+    nav = f'''<nav aria-label="Principal"><a class="brand" href="{up}index.html"><img src="{up}assets/icon.svg" width="32" height="32" alt="">Taxímetro</a>
+<a href="{up}medidor.html">Medir un viaje</a><a href="{up}tarifas/index.html">Tarifas</a><a href="{up}empresas.html">Cooperativas</a><a href="https://mnavas.github.io/">Developer</a></nav>'''
+    foot = f'''<footer><div class="wrap"><p>Los valores son una referencia. El único cobro válido es el del taxímetro autorizado del taxi o la tarifa oficial de tu ciudad.</p>
+<p><a href="{up}tarifas/index.html">Tarifas y fuentes</a> · <a href="https://github.com/mnavas/taximeter">Código abierto (MIT)</a> · <a href="{MAIL}Tax%C3%ADmetro">Escríbeme</a></p></div></footer>'''
+    out = f'''<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{BASE}{path.replace('index.html', '')}">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{BASE}assets/icon-512.png">
+<meta name="theme-color" content="#121419"><link rel="icon" href="{up}assets/icon.svg"><link rel="apple-touch-icon" href="{up}assets/icon-192.png"><link rel="manifest" href="{up}manifest.webmanifest"><link rel="stylesheet" href="{up}assets/site.css"></head>
+<body>{f'<div class="stage app"><div class="wrap" style="width:100%">{nav}</div>{body}</div>' if app else f'<header class="stage"><div class="wrap">{nav}{stage}</div></header><div class="checker"></div>{body}{foot}'}
+{extra}</body></html>
+'''
+    (ROOT / path).write_text(out)
+
+
+def calc(up, city=""):
+    return f'''<div class="meter" data-calc="{city}"><label for="c-city">Ciudad</label><select id="c-city"></select>
+<label for="c-rate">Horario</label><select id="c-rate"></select>
+<label class="lab" for="c-km"><span>Distancia</span><b id="v-km">5 km</b></label><input type="range" id="c-km" min="0.5" max="30" step="0.5" value="5">
+<label class="lab" for="c-min"><span>Tiempo detenido o en tráfico lento</span><b id="v-min">4 min</b></label><input type="range" id="c-min" min="0" max="40" value="4">
+<div class="digits" id="c-total" aria-live="polite">—</div><p class="muted" id="c-status"></p><ul class="lines" id="c-lines"></ul>
+<a class="btn wide" style="margin-top:14px" id="c-measure" data-base="{up}medidor.html" href="{up}medidor.html">Medir un viaje de verdad</a></div>'''
+
+
+def chip(c):
+    return '<span class="chip">Fuente de 2025 o 2026</span>' if c["status"] == "confirmada" else f'<span class="chip old">De {c["since"]}, sin confirmar</span>'
+
+
+def cards(up):
+    return "".join(f'''<a class="card" href="{up}tarifas/{c["id"]}.html"><h3>{e(c["city"])}, {e(c["country"])}</h3><p class="price">{money(c["rates"][0]["minimum"], c)}</p><p>carrera mínima{"" if len(c["rates"]) == 1 else " de día"}</p><p style="margin-top:10px">{chip(c)}</p></a>''' for c in CITIES)
+
+
+SCRIPT = '<script type="module" src="{}assets/calc.js"></script>'
+
+page("index.html", "¿Cuánto cuesta el taxi? Tarifas y taxímetro para comprobar tu viaje",
+     "Calcula cuánto debería costar tu viaje en taxi con la tarifa de tu ciudad y su fuente, o mídelo con el GPS del teléfono. Gratis y sin instalar nada.",
+     f'''<section><div class="wrap"><h2>Tarifas por ciudad, con su fuente</h2><p>Cada tarifa enlaza al documento o la noticia de donde sale y dice cuándo se revisó. Si no la pudimos confirmar, también lo dice.</p><div class="grid">{cards("")}</div></div></section>
+<section style="background:#F3EEE0"><div class="wrap"><h2>Mide tu viaje</h2><p>Abre la página al subir y toca Empezar. Al llegar, compara lo que te cobraron con la referencia.</p>
+<div class="grid"><div class="card"><h3>1. Elige tu ciudad</h3><p>Usa la hora de la ciudad para aplicar la tarifa de día o de noche. Si tu ciudad no está, escribe la tarifa.</p></div>
+<div class="card"><h3>2. Deja la pantalla encendida</h3><p>El navegador deja de medir si la apagas. La página la mantiene encendida cuando el teléfono lo permite.</p></div>
+<div class="card"><h3>3. Compara</h3><p>Escribe lo que te cobraron. Si hay diferencia, pregunta primero: puede ser un recargo o un precio acordado.</p></div></div>
+<p style="margin-top:22px"><strong>Tu ubicación no sale del teléfono.</strong> No hay cuentas, anuncios ni registro de viajes.</p><p style="margin-top:18px"><a class="btn dark" href="medidor.html">Medir un viaje</a></p></div></section>
+<section><div class="wrap"><h2>¿Manejas un taxi?</h2><p>Estoy preparando una app de Android para conductores: anota cada carrera, tus gastos y tus kilómetros, y te dice cuánto te queda al final del mes. Funciona sin internet y sin pertenecer a ninguna central. En Ecuador no reemplaza al taxímetro homologado; lo acompaña.</p>
+<p style="margin-top:18px" class="row"><a class="btn" href="{MAIL}Quiero%20probar%20la%20app%20de%20conductor">Quiero probarla</a></p></div></section>
+<section class="stage"><div class="wrap"><h2>Para cooperativas y empresas</h2><p style="color:#C5C9D3">Un panel propio con mapa en vivo, pedidos, carreras y reportes por conductor. Sin comisión por carrera.</p><p style="margin-top:18px"><a class="btn" href="empresas.html">Ver el sistema para cooperativas</a></p></div></section>''',
+     f'''<div class="hero"><div><h1>¿Cuánto debería <em>costar</em> tu taxi?</h1><p>Calcula el viaje con la tarifa de tu ciudad, o mídelo con el GPS de tu teléfono y compara lo que te cobran.</p><div class="row"><a class="btn" href="medidor.html">Medir un viaje</a><a class="btn line" href="tarifas/index.html">Ver tarifas</a></div></div>{calc("")}</div>''',
+     extra=SCRIPT.format(""))
+
+page("medidor.html", "Medir un viaje en taxi con el GPS", "Mide la distancia y la espera de tu viaje y compara el cobro con la tarifa de tu ciudad. Tu ubicación no sale del teléfono.",
+     '''<main><p id="msg" class="note" role="status" hidden></p>
+<div id="setup" class="stack" hidden><h1>Medir un viaje</h1><div class="meter"><label for="city">Tarifa</label><select id="city"></select>
+<button class="link" id="find">Buscar mi ciudad con el GPS</button><p class="muted" id="info"></p>
+<div id="own" hidden><label for="o-flag">Arranque o banderazo</label><input type="text" inputmode="decimal" id="o-flag" placeholder="0.50"><label for="o-km">Cada kilómetro</label><input type="text" inputmode="decimal" id="o-km" placeholder="0.35"><label for="o-min">Cada minuto de espera</label><input type="text" inputmode="decimal" id="o-min" placeholder="0.08"><label for="o-minf">Carrera mínima</label><input type="text" inputmode="decimal" id="o-minf" placeholder="1.50"></div></div>
+<button class="btn wide" id="start">Empezar</button><p class="muted">Deja la pantalla encendida durante el viaje. Tu ubicación no sale de este teléfono.</p>
+<div id="log" hidden><h2 style="font-size:20px;margin-top:28px">Tus viajes en este teléfono</h2><ul class="lines" id="log-list"></ul><button class="link" id="clear">Borrar todos</button></div></div>
+<div id="running" hidden><p class="muted" style="margin-top:14px" id="r-city"></p><div class="digits" id="r-total">—</div><p class="muted" id="gps" role="status"></p>
+<div class="stats"><div><b id="r-km">0.00</b><span>km</span></div><div><b id="r-wait">0:00</b><span>espera</span></div><div><b id="r-time">0:00</b><span>tiempo</span></div></div>
+<p class="note" id="awake" hidden>Este teléfono no deja mantener la pantalla encendida. Tócala de vez en cuando: si se apaga, la medición se detiene.</p><button class="btn wide" id="stop">Terminar viaje</button>
+<p class="muted" style="margin-top:14px">Es una referencia. Vale lo que marca el taxímetro autorizado.</p></div>
+<div id="done" hidden><p class="muted" style="margin-top:14px">Referencia del viaje</p><div class="digits" id="d-total">—</div><p class="muted" id="d-sub"></p><ul class="lines" id="d-lines"></ul><p class="note" id="d-lost" hidden></p>
+<div id="d-check" class="field" style="margin-top:22px"><label for="charged">¿Cuánto te cobraron?</label><input type="text" inputmode="decimal" id="charged" placeholder="Escribe el valor"></div>
+<div id="verdict" class="verdict" role="status" hidden><b></b><span></span></div><div class="stack" style="margin-top:18px"><button class="btn wide" id="share">Compartir</button><button class="btn line wide" id="again">Medir otro viaje</button></div></div>
+<noscript><p class="note">Para medir un viaje hace falta JavaScript.</p></noscript></main>''', app=True, extra='<script type="module" src="assets/medidor.js"></script>')
+
+DOC = "https://github.com/mnavas/taximeter/blob/main/docs/"
+page("empresas.html", "Sistema para cooperativas y empresas de taxis, sin comisión por carrera",
+     "Mapa en vivo, pedidos, taxímetro con tus tarifas y reportes por conductor, en tu propio servidor. Código abierto y sin comisión por carrera.",
+     f'''<section><div class="wrap"><h2>Lo que ve la cooperativa</h2><p>Pantallas reales del panel, con datos inventados.</p>
+<figure class="shot"><img src="docs/screenshots/reports.png" width="1366" height="860" alt="Reportes: total, efectivo, sin pagar y kilómetros, con una tabla por conductor" loading="lazy"><figcaption>Cuánto cobró cada conductor y cada taxi, en los días que elijas. Se descarga para Excel.</figcaption></figure>
+<div class="grid two"><figure class="shot"><img src="docs/screenshots/map.png" width="1366" height="860" alt="Mapa con tres taxis y su estado" loading="lazy"><figcaption>Qué taxis están libres, en carrera o sin señal.</figcaption></figure>
+<figure class="shot"><img src="docs/screenshots/overview.png" width="1366" height="860" alt="Resumen del día con las carreras" loading="lazy"><figcaption>Las carreras de hoy, a medida que terminan.</figcaption></figure></div></div></section>
+<section style="background:#F3EEE0"><div class="wrap"><h2>Cómo funciona una carrera</h2><div class="grid">
+<div class="card"><h3>1. El pasajero pide</h3><p>Escanea el QR de tu cooperativa. Con la app pide el taxi; sin ella, ve tu número para llamar. Nunca ve el mapa de tus unidades.</p></div>
+<div class="card"><h3>2. Un conductor acepta</h3><p>Dice en cuántos minutos llega. El pasajero recibe placa, nombre, auto y un código para confirmar que subió al taxi correcto.</p></div>
+<div class="card"><h3>3. La carrera se mide</h3><p>Con las tarifas que tú pones. Sigue midiendo sin internet y se envía cuando vuelve la señal.</p></div>
+<div class="card"><h3>4. Queda registrada</h3><p>Efectivo, QR o sin pagar, con distancia, espera y ruta. El dinero va directo al conductor o a la cooperativa: Taximeter no lo toca.</p></div></div></div></section>
+<section><div class="wrap"><h2>Lo que conviene saber antes</h2><div class="grid">
+<div class="card"><h3>No reemplaza al taxímetro homologado</h3><p>En Ecuador ese equipo es obligatorio y su valor es el que se cobra. Este sistema despacha, registra y da una referencia.</p></div>
+<div class="card"><h3>Las apps están en prueba</h3><p>Todavía no están en Google Play. Se instalan con un archivo que te enviamos.</p></div>
+<div class="card"><h3>Es un proyecto pequeño</h3><p>Lo hace una persona. Busco pocas cooperativas para empezar y acompañarlas bien.</p></div></div></div></section>
+<section style="background:#F3EEE0"><div class="wrap"><h2>Cuánto cuesta</h2><p><strong>El servidor es gratis</strong> y de código abierto (MIT): lo puedes instalar por tu cuenta. Si prefieres que lo instale y lo cuide, escríbeme con el número de taxis y la ciudad. Nunca se cobra comisión por carrera.</p>
+<p class="row" style="margin-top:20px"><a class="btn dark" href="{MAIL}Sistema%20para%20mi%20cooperativa">Pedir una demostración</a><a class="btn line" href="{DOC}install.md">Instalarlo por mi cuenta</a></p>
+<p style="margin-top:26px"><a href="{DOC}guia-cooperativas.md">Guía rápida para la central</a> · <a href="{DOC}daily-use.md">Documentación completa (en inglés)</a></p></div></section>''',
+     '''<div style="padding:30px 0 54px"><h1 style="font-size:clamp(34px,5.4vw,56px);max-width:17ch">Tu cooperativa, con su <em style="font-style:normal;color:var(--y)">propia central</em></h1><p style="color:#C5C9D3;font-size:18px;margin:18px 0 26px;max-width:54ch">Mapa en vivo, pedidos y cuentas por conductor. Los datos quedan en tu servidor y nadie se lleva una parte de cada carrera.</p><p class="row"><a class="btn" href="mailto:warionv@gmail.com?subject=Sistema%20para%20mi%20cooperativa">Pedir una demostración</a></p></div>''')
+
+page("tarifas/index.html", "Tarifas de taxi por ciudad, con su fuente", "Arranque, kilómetro, minuto de espera y carrera mínima de taxi en Ecuador y Colombia, con enlace a la fuente y fecha de revisión.",
+     f'''<section><div class="wrap"><div class="grid" style="margin-top:0">{cards("../")}</div>
+<h2 style="margin-top:48px">¿Falta tu ciudad o cambió una tarifa?</h2><p>Mándame el enlace a la ordenanza, el decreto o la noticia. Sin una fuente no publico la tarifa, porque alguien la va a usar para reclamar un cobro.</p><p class="row" style="margin-top:18px"><a class="btn dark" href="{MAIL}Tarifa%20de%20mi%20ciudad">Enviar una tarifa</a><a class="btn line" href="tarifas.json">Descargar los datos (JSON)</a></p></div></section>''',
+     '<div style="padding:26px 0 44px"><h1 style="font-size:clamp(32px,5vw,48px)">Tarifas de taxi por ciudad</h1><p style="color:#C5C9D3;margin-top:12px;max-width:60ch">Revisadas el ' + "/".join(reversed(DATA["updated"].split("-"))) + '.</p></div>', up="../")
+
+for c in CITIES:
+    r = c["rates"]
+    def line(label, k):
+        return f'<tr><th scope="row">{label}</th>' + "".join(f"<td>{money(x[k], c) if x.get(k) else '—'}</td>" for x in r) + "</tr>"
+    head = "".join(f'<th scope="col">{e(x["name"])}{"" if x["from"] == x["to"] else f"<br>{x["from"]} a {x["to"]}"}</th>' for x in r)
+    rows = line("Arranque", "flagfall") + line("Kilómetro", "per_km") + line("Minuto de espera", "per_min_wait") + line("Carrera mínima", "minimum") + (line("Recargo", "surcharge") if any(x.get("surcharge") for x in r) else "")
+    five = max(r[0]["flagfall"] + 5 * r[0]["per_km"] + 4 * r[0]["per_min_wait"], r[0]["minimum"])
+    checked = "/".join(reversed(c["checked"].split("-")))
+    src = f'<a href="{e(c["source"]["url"])}">{e(c["source"]["name"])}</a>' + (f'; <a href="{e(c["source2"]["url"])}">{e(c["source2"]["name"])}</a>' if "source2" in c else "")
+    old = f'<p class="note"><strong>Tarifa sin confirmar.</strong> {e(c["note"])}</p>' if c["status"] == "antigua" else (f'<p class="muted">{e(c["note"])}</p>' if "note" in c else "")
+    page(f'tarifas/{c["id"]}.html', f'Tarifa de taxi en {c["city"]}: arranque, kilómetro y carrera mínima',
+         f'Tarifa de taxi en {c["city"]}, {c["country"]}: carrera mínima {money(r[0]["minimum"], c)}, kilómetro {money(r[0]["per_km"], c)}. Con fuente y calculadora.',
+         f'''<section><div class="wrap">{chip(c)}<div class="scroll"><table><thead><tr><th scope="col">Valor</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>{old}
+<p style="margin-top:12px"><strong>Fuente:</strong> {src}. Revisada el {checked}.</p>
+<p style="margin-top:22px" class="row"><a class="btn dark" href="../medidor.html?ciudad={c["id"]}">Medir un viaje en {e(c["city"])}</a><a class="btn line" href="{FIX}{html.escape(c["city"])}">Avisar de un error</a></p></div></section>''',
+         f'''<div class="hero"><div><h1>Taxi en <em>{e(c["city"])}</em></h1><p>{"Un" if c["status"] == "confirmada" else "Con la tarifa de " + c["since"] + ", un"} viaje de 5 km con 4 minutos de espera{"" if len(r) == 1 else " de día"} cuesta alrededor de {money(five, c)}. La carrera mínima es de {money(r[0]["minimum"], c)}.</p></div>{calc("../", c["id"])}</div>''',
+         up="../", extra=SCRIPT.format("../"))
+
+urls = ["", "medidor.html", "empresas.html", "tarifas/"] + [f'tarifas/{c["id"]}.html' for c in CITIES]
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls) + "</urlset>\n")
+print(f"{len(CITIES)} cities")

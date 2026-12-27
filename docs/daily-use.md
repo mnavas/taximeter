@@ -7,6 +7,10 @@ trips, settlement, and passenger trust.
 
 ## The dashboard at a glance
 
+The dashboard is in Spanish. This guide uses English names; the menu shows them as **Resumen**
+(Overview), **Mapa en vivo** (Live map), **Taxis**, **Conductores** (Drivers), **Tarifas** (Fares),
+**Reportes** (Reports) and **Ajustes** (Settings).
+
 After signing in you land on **Overview**:
 
 - Four live numbers: taxis **on duty** (and how many lost signal), **free now**, **on a trip**, and
@@ -24,7 +28,7 @@ The menu on the left takes you to each area:
 | **Taxis** | Your vehicles, the tiers each serves, and whether it's free, on a trip or off duty |
 | **Drivers** | Your drivers, whose phone is linked, and the pairing code |
 | **Fares** | Every amount the meter charges, per tier, with a live price preview |
-| **Reports** | Coming in v0.4 (earnings, hours, mileage, tier mix) |
+| **Reports** | Takings, trips and kilometres per driver, taxi and tier, for any dates, with a CSV file |
 | **Settings** | Company, finding a taxi, the meter, payments, riders, and the rider QR poster |
 
 ---
@@ -77,40 +81,37 @@ At the end of a trip the driver app shows the fare. The driver chooses how it's 
 
 - **Cash** — the driver taps "paid cash." Done.
 - **QR** — the driver shows their payment QR (DeUna, Produbanco, or another Ecuador wallet) with the
-  amount. The passenger pays in their own bank app, then uses **"Share to current ride"** in the
-  passenger app to send the payment proof back. The driver sees it and confirms.
+  amount. The passenger pays in their own bank app and shows the driver the receipt; the driver taps
+  "Ya pagó."
 
 If a payment never completes, the driver can leave the trip **unpaid** and **mark** the passenger
 (see below). Taximeter never holds or moves money — it only records how each trip was settled.
 
 ---
 
-## Passenger trust: ratings and marks
+## Passenger trust: marks
 
-- **Anonymous passengers** can request and ride, but show no history. Drivers accept them at their
-  discretion.
-- **Registered passengers** (optional accounts, email-verified) build a reputation — completed
-  rides, rating, cancellations — which the driver sees before accepting.
-- Drivers can **rate** passengers after a trip, and **mark** them for problems (payment didn't go
-  through, no-show, abuse). A mark attaches to the passenger's account, device, and email, so a
-  repeat offender can't dodge it by going anonymous or making a new account.
+- **New passengers** can request and ride. Drivers see that they have no history and decide.
+- Passengers build a record: rides completed, and any marks. The driver sees it before accepting.
+- When a booked ride isn't paid, the driver can **mark** the passenger ("no pagó"). The mark stays
+  with that passenger's app registration, and later drivers see it.
 
-You moderate marks from the dashboard — review and clear them so the system stays fair.
+Not built yet: star ratings, and clearing marks from the dashboard.
 
 ---
 
-## Reports
+## Reports (Reportes)
 
-Open **Reports** to see, for any date range and per driver:
+Pick the days (today, yesterday, this week, this month, last month, or any two dates up to a year)
+and see:
 
-- Total **earnings**,
-- **Hours** on duty,
-- **Mileage**,
-- **Trip count**, and
-- The **tier breakdown** (how many Economy vs. SUV vs. Luxury, etc.).
+- **Takings**, split into cash, QR and unpaid, with trips, kilometres and hours on the meter,
+- totals **per day** (per month for long periods) and trips **per hour of the day**,
+- the same totals **per driver**, **per taxi** and **per tier**, with takings per kilometre,
+- the latest 50 trips. **Descargar para Excel (CSV)** has every trip of the period.
 
-Each trip in a driver's history shows the applied tier, the fare snapshot, the time, and whether the
-passenger code was verified — so pay disputes are settled from stored data, not memory.
+A trip belongs to the day it **ended**, in your company's time zone. Cancelled trips aren't counted.
+"Km" are kilometres with a passenger; time on duty and empty kilometres aren't recorded by the server.
 
 ---
 
@@ -119,7 +120,7 @@ passenger code was verified — so pay disputes are settled from stored data, no
 1. Drivers go **on duty** in the driver app; they appear on your Live map.
 2. Requests come in and drivers accept them; passengers are matched and tracked.
 3. Trips run on your fares; drivers settle each by cash or QR.
-4. You watch the map, keep an eye on last-update times, and handle any marks.
+4. You watch the map, keep an eye on last-update times, and see which rides were left unpaid.
 5. At day's end (or any range), you pull per-driver reports.
 
 > **Availability:** the server, admin dashboard, live fleet map, QR pairing, availability counts, and

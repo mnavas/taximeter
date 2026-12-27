@@ -5,14 +5,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar, Icon, Wordmark, type IconName } from "@/components/brand";
 
-const NAV: { href: string; label: string; icon: IconName; soon?: boolean }[] = [
-  { href: "/dashboard", label: "Overview", icon: "overview" },
-  { href: "/dashboard/map", label: "Live map", icon: "map" },
+const NAV: { href: string; label: string; icon: IconName}[] = [
+  { href: "/dashboard", label: "Resumen", icon: "overview" },
+  { href: "/dashboard/map", label: "Mapa en vivo", icon: "map" },
   { href: "/dashboard/fleet", label: "Taxis", icon: "taxi" },
-  { href: "/dashboard/drivers", label: "Drivers", icon: "driver" },
-  { href: "/dashboard/fares", label: "Fares", icon: "fare" },
-  { href: "/dashboard/reports", label: "Reports", icon: "report", soon: true },
-  { href: "/dashboard/settings", label: "Settings", icon: "settings" },
+  { href: "/dashboard/drivers", label: "Conductores", icon: "driver" },
+  { href: "/dashboard/fares", label: "Tarifas", icon: "fare" },
+  { href: "/dashboard/reports", label: "Reportes", icon: "report" },
+  { href: "/dashboard/settings", label: "Ajustes", icon: "settings" },
 ];
 
 export default function Sidebar({ email }: { email: string | null }) {
@@ -31,7 +31,7 @@ export default function Sidebar({ email }: { email: string | null }) {
       <div className="tm-side-brand">
         <Wordmark />
         <small className="tm-side-sub">
-          Company dashboard
+          Panel de la empresa
         </small>
       </div>
 
@@ -43,7 +43,6 @@ export default function Sidebar({ email }: { email: string | null }) {
             <Link key={item.href} href={item.href} className={`tm-nav-link${active ? " active" : ""}`}>
               <Icon name={item.icon} size={19} />
               {item.label}
-              {item.soon && <span className="tm-nav-soon">Soon</span>}
             </Link>
           );
         })}
@@ -66,7 +65,7 @@ export default function Sidebar({ email }: { email: string | null }) {
         >
           <Avatar name={email ?? "Admin"} size={32} />
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: 12, color: "var(--street-muted)" }}>Signed in</div>
+            <div style={{ fontSize: 12, color: "var(--street-muted)" }}>Sesión iniciada</div>
             <div
               title={email ?? ""}
               style={{ fontSize: 13, color: "var(--street-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
@@ -76,8 +75,8 @@ export default function Sidebar({ email }: { email: string | null }) {
           </div>
           <button
             onClick={logout}
-            title="Sign out"
-            aria-label="Sign out"
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
             style={{
               background: "transparent",
               border: 0,

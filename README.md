@@ -6,6 +6,10 @@ A taxi company clones this repository, starts Docker, and immediately has its ow
 register its taxis, configure its own fares, dispatch rides, and monitor its fleet. Drivers and
 passengers use two dedicated mobile apps that sync to *that company's* server.
 
+> **En español:** [¿cuánto debería costar tu taxi?](https://mnavas.github.io/taximeter/) (tarifas con su
+> fuente y un medidor para pasajeros) · [para cooperativas](https://mnavas.github.io/taximeter/empresas.html) ·
+> [guía rápida de la central](docs/guia-cooperativas.md)
+
 > **Open server, free to self-host.** This server platform is MIT licensed — run it yourself at no
 > cost. The project is funded by **paid setup/hosting help** and the **companion driver & passenger
 > apps** (free to use; their source is commercial). No commissions, ever.
@@ -16,6 +20,8 @@ passengers use two dedicated mobile apps that sync to *that company's* server.
 |---|---|
 | ![Overview](docs/screenshots/overview.png) | ![Fares with a live meter preview](docs/screenshots/fares.png) |
 | **Overview**: who's on duty, free, on a trip, and today's takings | **Fares**: every amount, with a meter that prices a sample ride as you type |
+| ![Reports](docs/screenshots/reports.png) | ![Taxis](docs/screenshots/fleet.png) |
+| **Reports**: what each driver and taxi took, for any dates | **Taxis**: the fleet and what each serves |
 | ![Linking a driver's phone](docs/screenshots/pairing.png) | ![Sign-in](docs/screenshots/login.png) |
 | **Link a phone**: pick driver and taxi, the driver scans once | **Sign-in** |
 
@@ -37,8 +43,9 @@ central cloud. Each install is an island.
 ## What the company gets
 
 - **Live fleet monitoring** — every active taxi on a map with its current route and last-update time.
-- **Per-driver route history** — distance, hours worked, earnings, and *which fare/tier was applied* on every trip.
-- **Company-owned fare engine** — the admin sets the amount for each metering parameter and defines service tiers (Economy, Shared, SUV, Luxury) with optional time-of-day rules.
+- **Reports** — takings, trips and kilometres per driver, per taxi and per tier, for any dates, and a CSV file for Excel.
+- **Every trip on record** — distance, waiting, route, payment, and *which fare/tier was applied*.
+- **Company-owned fare engine** — the admin sets the amount for each metering parameter and defines service tiers (Económico, SUV, Lujo…).
 - **Dispatch** — incoming ride requests are routed to available drivers; the passenger is notified when one accepts.
 
 ---
@@ -47,6 +54,7 @@ central cloud. Each install is an island.
 
 | Guide | For |
 |---|---|
+| [Guía rápida para la central](docs/guia-cooperativas.md) (español) | Quien atiende la central: turnos, carreras y cuentas |
 | [Installation & First-Time Setup](docs/install.md) | Standing up your server and configuring your company |
 | [Daily Use](docs/daily-use.md) | Running dispatch: fleet map, requests, trips, settlement, trust |
 | [Fleet & Fares](docs/fleet-and-fares.md) | Tiers, fare amounts, time rules, taxis, drivers, QR pairing |
@@ -57,11 +65,12 @@ central cloud. Each install is an island.
 
 ## Status
 
-v0.3.0: the self-hosted stack, management CLI, company dashboard (overview, live map, taxis, drivers
+v0.4.0: the self-hosted stack, management CLI, company dashboard (overview, live map, taxis, drivers
 with QR phone linking, fares, settings with a printable rider QR), dispatch (ride request → accept
 with ETA → rider's code check) and the **meter**: the driver app prices each ride with your tiers,
 the server recalculates and saves it with its route, and the rider gets a receipt. Riders without
-the app scan the same QR and get your phone number. Reports arrive in v0.4. See
+the app scan the same QR and get your phone number. **Reports** add up takings, trips and
+kilometres per driver, taxi and tier for any dates, with a CSV file. The dashboard is in Spanish. See
 [CHANGELOG.md](CHANGELOG.md).
 
 Start it with `./taximeter start`: it prints a link for this computer and one for phones and other
@@ -78,6 +87,15 @@ The server platform (this repository) is **free and open** to self-host. The pro
   commercial and provided with paid plans (incl. custom-branded builds for your company).
 
 No per-ride commission — ever.
+
+## The public pages
+
+`index.html`, `medidor.html`, `empresas.html` and `tarifas/` are the project's website: official taxi
+fares with their sources, and a ride checker that runs in the phone's browser and sends nothing. They
+aren't part of the server. Fares live in [tarifas/tarifas.json](tarifas/tarifas.json); every fare needs
+a source. After changing one, run `python3 site/build.py`.
+
+Tests: `npm test` (fares and reports), `tests/site.e2e.py` (the pages in a phone-sized browser).
 
 ## License
 

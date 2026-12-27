@@ -9,14 +9,14 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Taximeter",
-  description: "Self-hosted taxi dispatch, metering, and fleet monitoring.",
+  description: "Despacho, taxímetro y control de flota en tu propio servidor.",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="es">
       <body>{children}</body>
     </html>
   );

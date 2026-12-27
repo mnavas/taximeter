@@ -1,0 +1,66 @@
+{
+  "about": "Tarifas de taxi con su fuente. 'confirmada': la fuente es de 2025 o 2026. 'antigua': la última fuente encontrada es anterior y puede haber cambiado. Para corregir una, abre un issue en el repositorio con el enlace al documento oficial.",
+  "updated": "2026-12-27",
+  "cities": [
+    {
+      "id": "cuenca", "city": "Cuenca", "country": "Ecuador", "cc": "EC", "lat": -2.9001, "lng": -79.0059, "radius_km": 25,
+      "symbol": "$", "decimals": 2, "tz": "America/Guayaquil", "status": "confirmada", "checked": "2026-12-27",
+      "source": { "name": "Diario El Mercurio, 12 de septiembre de 2026", "url": "https://elmercurio.com.ec/principal/2026/09/12/taxis-plataformas-alcalde-cuenca/" },
+      "source2": { "name": "Diario El Mercurio, 21 de noviembre de 2025 (minuto de espera)", "url": "https://elmercurio.com.ec/actualidad/2025/11/21/revisio-tarifa-taxis-cuenca/" },
+      "note": "La prensa publica los valores de día y de noche, pero no el horario. Usamos de 19:00 a 06:00, el que se publicó en 2015.",
+      "rates": [
+        { "name": "Día", "from": "06:00", "to": "19:00", "flagfall": 0.55, "per_km": 0.29, "per_min_wait": 0.06, "minimum": 1.39 },
+        { "name": "Noche", "from": "19:00", "to": "06:00", "flagfall": 0.55, "per_km": 0.39, "per_min_wait": 0.06, "minimum": 1.67 }
+      ]
+    },
+    {
+      "id": "macas", "city": "Macas", "country": "Ecuador", "cc": "EC", "lat": -2.3087, "lng": -78.1114, "radius_km": 20,
+      "symbol": "$", "decimals": 2, "tz": "America/Guayaquil", "status": "confirmada", "checked": "2026-12-27",
+      "source": { "name": "Ordenanza 013-2026, Municipio del cantón Morona", "url": "https://www.morona.gob.ec/wp-content/uploads/2026/07/ORDENANZA-NRO.-O13-2026-REFORMA-ORDENANZA-DE-TRANSPORTE-PUBLICO-signed-signed-signed-1-signed-signed.pdf" },
+      "rates": [
+        { "name": "Día", "from": "06:00", "to": "19:00", "flagfall": 0.44, "per_km": 0.35, "per_min_wait": 0.07, "minimum": 1.25 },
+        { "name": "Noche", "from": "19:00", "to": "06:00", "flagfall": 0.48, "per_km": 0.38, "per_min_wait": 0.08, "minimum": 1.50 }
+      ]
+    },
+    {
+      "id": "quito", "city": "Quito", "country": "Ecuador", "cc": "EC", "lat": -0.1807, "lng": -78.4678, "radius_km": 35,
+      "symbol": "$", "decimals": 2, "tz": "America/Guayaquil", "status": "antigua", "since": "2015", "checked": "2026-12-27",
+      "source": { "name": "Diario El Comercio, aprobación del Concejo Metropolitano (carrera mínima)", "url": "https://www.elcomercio.com/actualidad/quito/concejometropolitano-aprobo-incremento-tarifas-taxis/" },
+      "note": "Son los valores de 2015. No encontramos un documento oficial reciente que los confirme o los cambie. El minuto de espera es el dato menos seguro.",
+      "rates": [
+        { "name": "Día", "from": "06:00", "to": "19:00", "flagfall": 0.50, "per_km": 0.40, "per_min_wait": 0.10, "minimum": 1.45 },
+        { "name": "Noche", "from": "19:00", "to": "06:00", "flagfall": 0.50, "per_km": 0.40, "per_min_wait": 0.10, "minimum": 1.75 }
+      ]
+    },
+    {
+      "id": "bogota", "city": "Bogotá", "country": "Colombia", "cc": "CO", "lat": 4.6533, "lng": -74.0836, "radius_km": 30,
+      "symbol": "$", "decimals": 0, "tz": "America/Bogota", "status": "confirmada", "checked": "2026-12-27",
+      "source": { "name": "Kienyke, 16 de febrero de 2026, sobre el Decreto 042 de 2026", "url": "https://www.kienyke.com/bogota/nuevas-tarifas-de-taxi-en-bogota-2026-valores-oficiales" },
+      "note": "Taxi sin factor de excelencia. El recargo se cobra de 20:00 a 05:00, y todo el día los domingos y festivos. Desde o hacia el aeropuerto hay otro recargo de $8.000.",
+      "sunday_as": "Noche o domingo",
+      "rates": [
+        { "name": "Día", "from": "05:00", "to": "20:00", "flagfall": 4500, "per_km": 1590, "per_min_wait": 397.5, "minimum": 8000 },
+        { "name": "Noche o domingo", "from": "20:00", "to": "05:00", "flagfall": 4500, "per_km": 1590, "per_min_wait": 397.5, "minimum": 8000, "surcharge": 3800 }
+      ]
+    },
+    {
+      "id": "medellin", "city": "Medellín", "country": "Colombia", "cc": "CO", "lat": 6.2442, "lng": -75.5812, "radius_km": 20,
+      "symbol": "$", "decimals": 0, "tz": "America/Bogota", "status": "confirmada", "checked": "2026-12-27",
+      "source": { "name": "Alcaldía de Medellín, tarifas desde el 2 de febrero de 2026", "url": "https://www.medellin.gov.co/es/sala-de-prensa/noticias/desde-este-lunes-2-de-febrero-regiran-las-nuevas-tarifas-de-taxi-en-medellin/" },
+      "note": "Taxi básico. El eléctrico y el de lujo tienen otra tarifa.",
+      "rates": [
+        { "name": "Todo el día", "from": "00:00", "to": "00:00", "flagfall": 5900, "per_km": 2439, "per_min_wait": 300, "minimum": 8300 }
+      ]
+    },
+    {
+      "id": "cali", "city": "Cali", "country": "Colombia", "cc": "CO", "lat": 3.4516, "lng": -76.532, "radius_km": 20,
+      "symbol": "$", "decimals": 0, "tz": "America/Bogota", "status": "confirmada", "checked": "2026-12-27",
+      "source": { "name": "Decreto 1084 de 2025, Alcaldía de Santiago de Cali", "url": "https://normagrama.cali.gov.co/compilacion/docs/pdf/d_alcacali_1084_2025.pdf" },
+      "note": "Taxi básico. El decreto nombra un recargo “nocturno, domingo y feriados”, pero dice que solo se cobra de 19:00 a 06:00.",
+      "rates": [
+        { "name": "Día", "from": "06:00", "to": "19:00", "flagfall": 3700, "per_km": 1875, "per_min_wait": 180, "minimum": 7100 },
+        { "name": "Noche", "from": "19:00", "to": "06:00", "flagfall": 3700, "per_km": 1875, "per_min_wait": 180, "minimum": 7100, "surcharge": 1800 }
+      ]
+    }
+  ]
+}

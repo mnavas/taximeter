@@ -24,10 +24,10 @@ function dayIn(tz: string, d: Date) {
 }
 function greeting(tz: string) {
   const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "numeric", hourCycle: "h23" }).format(new Date()));
-  return h < 12 ? "Good morning" : h < 19 ? "Good afternoon" : "Good evening";
+  return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
 }
 function timeIn(tz: string, iso: string) {
-  return new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("es-EC", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }
 
 export default async function OverviewPage() {
@@ -51,7 +51,7 @@ export default async function OverviewPage() {
   ]);
 
   const tz = company.data?.timezone || "America/Guayaquil";
-  const companyName = company.data?.name ?? "your company";
+  const companyName = company.data?.name ?? "tu empresa";
   // eslint-disable-next-line react-hooks/purity -- server page, rendered once per request
   const now = Date.now();
   const onDuty = (positions.data ?? []).filter((p) => p.on_duty);
@@ -69,24 +69,24 @@ export default async function OverviewPage() {
   const steps: { done: boolean; label: string; hint: string; href: string; icon: IconName }[] = [
     {
       done: !!company.data?.name && company.data.name !== "My Taxi Company",
-      label: "Name your company",
-      hint: "Shown to riders when they scan your QR.",
+      label: "Ponle nombre a tu empresa",
+      hint: "Los pasajeros lo ven al escanear tu QR.",
       href: "/dashboard/settings",
       icon: "settings",
     },
     {
       done: (tiers.data?.length ?? 0) > 0 && (params.data ?? []).some((p) => p.key === "per_km" && Number(p.amount) > 0),
-      label: "Set your fares",
-      hint: "Every amount the meter charges, per tier.",
+      label: "Define tus tarifas",
+      hint: "Cada valor que cobra el taxímetro, por categoría.",
       href: "/dashboard/fares",
       icon: "fare",
     },
-    { done: (taxis.data?.length ?? 0) > 0, label: "Add your taxis", hint: "Plate, vehicle and which tiers it serves.", href: "/dashboard/fleet", icon: "taxi" },
-    { done: (drivers.data?.length ?? 0) > 0, label: "Add your drivers", hint: "Name, licence and phone.", href: "/dashboard/drivers", icon: "driver" },
+    { done: (taxis.data?.length ?? 0) > 0, label: "Agrega tus taxis", hint: "Placa, vehículo y categorías que atiende.", href: "/dashboard/fleet", icon: "taxi" },
+    { done: (drivers.data?.length ?? 0) > 0, label: "Agrega tus conductores", hint: "Nombre, licencia y teléfono.", href: "/dashboard/drivers", icon: "driver" },
     {
       done: (devices.data?.length ?? 0) > 0,
-      label: "Pair a driver's phone",
-      hint: "One scan links the phone to a driver and taxi.",
+      label: "Vincula el teléfono de un conductor",
+      hint: "Un escaneo une el teléfono con un conductor y un taxi.",
       href: "/dashboard/drivers#pair",
       icon: "qr",
     },
@@ -94,10 +94,10 @@ export default async function OverviewPage() {
   const stepsDone = steps.filter((s) => s.done).length;
 
   const stats: { label: string; value: string; sub: string; icon: IconName; tone: string; href: string }[] = [
-    { label: "On duty", value: String(live.length), sub: onDuty.length > live.length ? `${onDuty.length - live.length} lost signal` : `of ${activeTaxis} taxis`, icon: "signal", tone: "yellow", href: "/dashboard/map" },
-    { label: "Free now", value: String(available.length), sub: "can take a ride", icon: "taxi", tone: "go", href: "/dashboard/map" },
-    { label: "On a trip", value: String(active.length), sub: "meter running", icon: "route", tone: "busy", href: "/dashboard/map" },
-    { label: "Takings today", value: `$${takings.toFixed(2)}`, sub: `${doneToday.length} trip${doneToday.length === 1 ? "" : "s"} · ${kmToday.toFixed(1)} km`, icon: "cash", tone: "ink", href: "/dashboard/reports" },
+    { label: "En servicio", value: String(live.length), sub: onDuty.length > live.length ? `${onDuty.length - live.length} sin señal` : `de ${activeTaxis} taxis`, icon: "signal", tone: "yellow", href: "/dashboard/map" },
+    { label: "Libres ahora", value: String(available.length), sub: "pueden tomar una carrera", icon: "taxi", tone: "go", href: "/dashboard/map" },
+    { label: "En carrera", value: String(active.length), sub: "con el taxímetro en marcha", icon: "route", tone: "busy", href: "/dashboard/map" },
+    { label: "Total de hoy", value: `$${takings.toFixed(2)}`, sub: `${doneToday.length} carrera${doneToday.length === 1 ? "" : "s"} · ${kmToday.toFixed(1)} km`, icon: "cash", tone: "ink", href: "/dashboard/reports" },
   ];
 
   return (
@@ -108,12 +108,12 @@ export default async function OverviewPage() {
           <h1 className="tm-h1" style={{ marginTop: 6 }}>{greeting(tz)} 👋</h1>
           <p>
             {live.length === 0
-              ? "No taxis are on duty right now. They appear here as soon as a driver starts a shift."
-              : `${live.length} taxi${live.length === 1 ? " is" : "s are"} out there now, ${available.length} free for a ride.`}
+              ? "Ahora no hay taxis en servicio. Aparecen aquí cuando un conductor empieza su turno."
+              : `${live.length} taxi${live.length === 1 ? "" : "s"} en servicio, ${available.length} libre${available.length === 1 ? "" : "s"}.`}
           </p>
         </div>
         <Link href="/dashboard/map" className="tm-btn">
-          <Icon name="map" size={17} /> Open live map
+          <Icon name="map" size={17} /> Abrir el mapa
         </Link>
       </div>
 
@@ -135,14 +135,14 @@ export default async function OverviewPage() {
       <div style={{ display: "grid", gridTemplateColumns: stepsDone < steps.length ? "minmax(0, 1.5fr) minmax(280px, 1fr)" : "1fr", gap: 16, marginTop: 18 }} className="tm-overview-grid">
         <div className="tm-card tm-in tm-in-3" style={{ overflow: "hidden" }}>
           <div className="tm-card-pad" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: 12 }}>
-            <h2 className="tm-h2">Trips today</h2>
-            <span className="tm-muted" style={{ fontSize: 13 }}>{activeDrivers} active driver{activeDrivers === 1 ? "" : "s"}</span>
+            <h2 className="tm-h2">Carreras de hoy</h2>
+            <span className="tm-muted" style={{ fontSize: 13 }}>{activeDrivers} conductor{activeDrivers === 1 ? " activo" : "es activos"}</span>
           </div>
           {active.length + doneToday.length === 0 ? (
             <div style={{ padding: "26px 22px 30px", textAlign: "center" }}>
               <div className="tm-tile yellow" style={{ margin: "0 auto 10px" }}><Icon name="route" /></div>
-              <div style={{ fontWeight: 650 }}>No trips yet today</div>
-              <div className="tm-muted" style={{ fontSize: 13.5, marginTop: 4 }}>Trips show up here the moment a driver starts the meter.</div>
+              <div style={{ fontWeight: 650 }}>Todavía no hay carreras hoy</div>
+              <div className="tm-muted" style={{ fontSize: 13.5, marginTop: 4 }}>Aparecen aquí cuando un conductor enciende el taxímetro.</div>
             </div>
           ) : (
             <div className="tm-list">
@@ -150,7 +150,7 @@ export default async function OverviewPage() {
                 <div key={t.id} className="tm-row" style={{ gridTemplateColumns: "auto minmax(0,1fr) auto auto" }}>
                   <Avatar name={t.driver?.name ?? "Driver"} size={34} />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 650, fontSize: 14.5 }}>{t.driver?.name ?? "Unknown driver"}</div>
+                    <div style={{ fontWeight: 650, fontSize: 14.5 }}>{t.driver?.name ?? "Conductor desconocido"}</div>
                     <div className="tm-muted" style={{ fontSize: 12.5, display: "flex", gap: 8, alignItems: "center", marginTop: 2 }}>
                       {t.taxi?.plate && <span className="mono">{t.taxi.plate}</span>}
                       <span>· {t.fare_tier?.name ?? "—"}</span>
@@ -158,9 +158,9 @@ export default async function OverviewPage() {
                     </div>
                   </div>
                   {t.status === "active" ? (
-                    <span className="tm-chip busy"><span className="tm-dot live" /> On trip</span>
+                    <span className="tm-chip busy"><span className="tm-dot live" /> En carrera</span>
                   ) : (
-                    <span className="tm-chip">{t.payment_method === "qr" ? "QR" : t.payment_method === "cash" ? "Cash" : "Done"}</span>
+                    <span className="tm-chip">{t.payment_method === "qr" ? "QR" : t.payment_method === "cash" ? "Efectivo" : "Terminada"}</span>
                   )}
                   <span className="tm-meter" style={{ fontSize: 16, minWidth: 64, textAlign: "right" }}>
                     {t.status === "active" ? `${(Number(t.distance_m) / 1000).toFixed(1)} km` : `$${Number(t.fare_total).toFixed(2)}`}
@@ -175,7 +175,7 @@ export default async function OverviewPage() {
           <div className="tm-card tm-in tm-in-4" style={{ overflow: "hidden" }}>
             <div className="tm-card-pad" style={{ paddingBottom: 6 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <h2 className="tm-h2">Get on the road</h2>
+                <h2 className="tm-h2">Primeros pasos</h2>
                 <span className="tm-meter tm-muted" style={{ fontSize: 13 }}>{stepsDone}/{steps.length}</span>
               </div>
               <div style={{ height: 6, borderRadius: 99, background: "#efece5", marginTop: 12, overflow: "hidden" }}>

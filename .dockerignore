@@ -8,7 +8,17 @@ node_modules
 .env.*
 !.env.example
 backups
+# the public pages (GitHub Pages), not part of the server
 index.html
+empresas.html
+medidor.html
+manifest.webmanifest
+sitemap.xml
+sw.js
+assets
+site
+tarifas
+tests
 docs
 __pycache__
 *.tsbuildinfo

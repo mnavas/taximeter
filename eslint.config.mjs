@@ -13,6 +13,10 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "start.js",
+    // The public pages: plain files, no build step.
+    "assets/**",
+    "sw.js",
+    "tests/**",
   ]),
 ]);
 

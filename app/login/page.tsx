@@ -9,11 +9,11 @@ import { Icon, TaxiMark } from "@/components/brand";
 function friendly(message: string): string {
   const m = message.toLowerCase();
   if (m.includes("invalid login") || m.includes("invalid credentials"))
-    return "That email and password don't match. Check for typos, or ask whoever set up Taximeter to reset it.";
-  if (m.includes("email not confirmed")) return "This account hasn't been confirmed yet.";
+    return "Ese correo y esa contraseña no coinciden. Revísalos, o pide a quien instaló Taximeter que los cambie.";
+  if (m.includes("email not confirmed")) return "Esta cuenta todavía no está confirmada.";
   if (m.includes("fetch") || m.includes("network") || m.includes("load failed"))
-    return "Can't reach the Taximeter server. Is it running? (./taximeter status)";
-  if (m.includes("rate") || m.includes("too many")) return "Too many tries. Wait a minute and try again.";
+    return "No se puede conectar con el servidor de Taximeter. ¿Está encendido? (./taximeter status)";
+  if (m.includes("rate") || m.includes("too many")) return "Demasiados intentos. Espera un minuto y prueba otra vez.";
   return message;
 }
 
@@ -24,7 +24,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(
     params.get("denied")
-      ? "This account can't open the company dashboard. Sign in with an admin account."
+      ? "Esta cuenta no puede abrir el panel. Entra con una cuenta de administrador."
       : null
   );
   const [loading, setLoading] = useState(false);
@@ -56,7 +56,7 @@ function LoginForm() {
   return (
     <form onSubmit={onSubmit} style={{ display: "grid", gap: 16, marginTop: 26 }}>
       <label className="tm-field">
-        <span>Email</span>
+        <span>Correo</span>
         <input
           className="tm-input"
           type="email"
@@ -68,7 +68,7 @@ function LoginForm() {
         />
       </label>
       <label className="tm-field">
-        <span>Password</span>
+        <span>Contraseña</span>
         <input
           className="tm-input"
           type="password"
@@ -101,10 +101,10 @@ function LoginForm() {
       )}
 
       <button className="tm-btn" type="submit" disabled={loading} style={{ padding: "13px 16px", fontSize: 15, marginTop: 4 }}>
-        {loading ? "Signing in…" : <>Sign in <Icon name="arrow" size={17} /></>}
+        {loading ? "Entrando…" : <>Entrar <Icon name="arrow" size={17} /></>}
       </button>
       <p className="tm-muted" style={{ fontSize: 12.5, margin: 0, lineHeight: 1.5 }}>
-        Forgot it? On the server, run <code>./taximeter add-admin</code> to create a new admin account.
+        ¿La olvidaste? En el servidor, ejecuta <code>./taximeter add-admin</code> para crear otra cuenta de administrador.
       </p>
     </form>
   );
@@ -119,12 +119,12 @@ function Scene() {
   }, []);
   return (
     <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: 460 }}>
-      <div className="tm-eyebrow" style={{ color: "var(--accent)" }}>Self-hosted taxi dispatch</div>
+      <div className="tm-eyebrow" style={{ color: "var(--accent)" }}>Tu central de taxis</div>
       <h2 className="tm-display" style={{ fontSize: "clamp(28px, 3.1vw, 40px)", lineHeight: 1.08, margin: "12px 0 14px", color: "#fff" }}>
-        Your fleet, your fares,<br />your server.
+        Tu flota, tus tarifas,<br />tu servidor.
       </h2>
       <p style={{ color: "var(--street-muted)", fontSize: 15.5, lineHeight: 1.6, margin: 0, maxWidth: 400 }}>
-        Watch every taxi live, set every amount the meter charges, and pair a driver&apos;s phone with one scan.
+        Mira cada taxi en vivo, define cada valor del taxímetro y vincula el teléfono de un conductor con un escaneo.
       </p>
 
       {/* the meter */}
@@ -139,9 +139,9 @@ function Scene() {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span className="tm-eyebrow" style={{ color: "var(--street-muted)" }}>Fare · Economy</span>
+          <span className="tm-eyebrow" style={{ color: "var(--street-muted)" }}>Tarifa · Económico</span>
           <span className="tm-chip go" style={{ background: "rgba(31,157,97,.16)", color: "#4fd197" }}>
-            <span className="tm-dot live" /> On trip
+            <span className="tm-dot live" /> En carrera
           </span>
         </div>
         <div
@@ -171,9 +171,9 @@ function Scene() {
 
       <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
         {[
-          ["map", "Live map"],
-          ["qr", "Pair by QR"],
-          ["fare", "Your fares"],
+          ["map", "Mapa en vivo"],
+          ["qr", "Vincula con QR"],
+          ["fare", "Tus tarifas"],
         ].map(([icon, label]) => (
           <span
             key={label}
@@ -207,7 +207,7 @@ export default function LoginPage() {
               <h1 className="tm-display" style={{ fontSize: 24, margin: 0 }}>
                 Taxi<span style={{ color: "var(--accent-strong)" }}>meter</span>
               </h1>
-              <div className="tm-muted" style={{ fontSize: 13.5 }}>Company dashboard</div>
+              <div className="tm-muted" style={{ fontSize: 13.5 }}>Panel de la empresa</div>
             </div>
           </div>
           <Suspense>

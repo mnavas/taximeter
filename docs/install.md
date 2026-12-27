@@ -101,7 +101,7 @@ If it isn't right, see [admin.md → Troubleshooting](admin.md#troubleshooting).
 
 ## Step 3 — Configure your company
 
-Go to **Settings** in the dashboard. Everything here is yours to control:
+Go to **Ajustes** (Settings) in the dashboard, which is in Spanish. Everything here is yours to control:
 
 | Setting | What it does |
 |---|---|
@@ -120,7 +120,7 @@ Go to **Settings** in the dashboard. Everything here is yours to control:
 
 ## Step 4 — Set your fares and tiers
 
-Go to **Fares**. You decide every amount. Taximeter ships with example **Economy** and **SUV**
+Go to **Fares**. You decide every amount. Taximeter ships with example **Económico** and **SUV**
 tiers so you have a starting point.
 
 For each tier (e.g. Economy, Shared, SUV, Luxury) set:

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medir un viaje en taxi con el GPS</title><meta name="description" content="Mide la distancia y la espera de tu viaje y compara el cobro con la tarifa de tu ciudad. Tu ubicación no sale del teléfono."><link rel="canonical" href="https://mnavas.github.io/taximeter/medidor.html">
+<meta property="og:title" content="Medir un viaje en taxi con el GPS"><meta property="og:description" content="Mide la distancia y la espera de tu viaje y compara el cobro con la tarifa de tu ciudad. Tu ubicación no sale del teléfono."><meta property="og:image" content="https://mnavas.github.io/taximeter/assets/icon-512.png">
+<meta name="theme-color" content="#121419"><link rel="icon" href="assets/icon.svg"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/site.css"></head>
+<body><div class="stage app"><div class="wrap" style="width:100%"><nav aria-label="Principal"><a class="brand" href="index.html"><img src="assets/icon.svg" width="32" height="32" alt="">Taxímetro</a>
+<a href="medidor.html">Medir un viaje</a><a href="tarifas/index.html">Tarifas</a><a href="empresas.html">Cooperativas</a><a href="https://mnavas.github.io/">Developer</a></nav></div><main><p id="msg" class="note" role="status" hidden></p>
+<div id="setup" class="stack" hidden><h1>Medir un viaje</h1><div class="meter"><label for="city">Tarifa</label><select id="city"></select>
+<button class="link" id="find">Buscar mi ciudad con el GPS</button><p class="muted" id="info"></p>
+<div id="own" hidden><label for="o-flag">Arranque o banderazo</label><input type="text" inputmode="decimal" id="o-flag" placeholder="0.50"><label for="o-km">Cada kilómetro</label><input type="text" inputmode="decimal" id="o-km" placeholder="0.35"><label for="o-min">Cada minuto de espera</label><input type="text" inputmode="decimal" id="o-min" placeholder="0.08"><label for="o-minf">Carrera mínima</label><input type="text" inputmode="decimal" id="o-minf" placeholder="1.50"></div></div>
+<button class="btn wide" id="start">Empezar</button><p class="muted">Deja la pantalla encendida durante el viaje. Tu ubicación no sale de este teléfono.</p>
+<div id="log" hidden><h2 style="font-size:20px;margin-top:28px">Tus viajes en este teléfono</h2><ul class="lines" id="log-list"></ul><button class="link" id="clear">Borrar todos</button></div></div>
+<div id="running" hidden><p class="muted" style="margin-top:14px" id="r-city"></p><div class="digits" id="r-total">—</div><p class="muted" id="gps" role="status"></p>
+<div class="stats"><div><b id="r-km">0.00</b><span>km</span></div><div><b id="r-wait">0:00</b><span>espera</span></div><div><b id="r-time">0:00</b><span>tiempo</span></div></div>
+<p class="note" id="awake" hidden>Este teléfono no deja mantener la pantalla encendida. Tócala de vez en cuando: si se apaga, la medición se detiene.</p><button class="btn wide" id="stop">Terminar viaje</button>
+<p class="muted" style="margin-top:14px">Es una referencia. Vale lo que marca el taxímetro autorizado.</p></div>
+<div id="done" hidden><p class="muted" style="margin-top:14px">Referencia del viaje</p><div class="digits" id="d-total">—</div><p class="muted" id="d-sub"></p><ul class="lines" id="d-lines"></ul><p class="note" id="d-lost" hidden></p>
+<div id="d-check" class="field" style="margin-top:22px"><label for="charged">¿Cuánto te cobraron?</label><input type="text" inputmode="decimal" id="charged" placeholder="Escribe el valor"></div>
+<div id="verdict" class="verdict" role="status" hidden><b></b><span></span></div><div class="stack" style="margin-top:18px"><button class="btn wide" id="share">Compartir</button><button class="btn line wide" id="again">Medir otro viaje</button></div></div>
+<noscript><p class="note">Para medir un viaje hace falta JavaScript.</p></noscript></main></div>
+<script type="module" src="assets/medidor.js"></script></body></html>

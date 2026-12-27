@@ -115,10 +115,10 @@ Anonymous-only installs need no SMTP at all.
 
 ---
 
-## Moderating passenger marks
+## Passenger marks
 
-Drivers can flag passengers (non-payment, no-show, abuse). From the dashboard you can **review and
-clear** marks so the flag system can't be abused. Cleared marks are kept for audit, never deleted.
+Drivers can mark a passenger who didn't pay for a booked ride. The dashboard has no page to review or
+clear marks yet; they are in the `mark` table (Studio, port 3001).
 
 ---
 
