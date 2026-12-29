@@ -37,6 +37,10 @@ def _supports_color():
 
 _COLOR = _supports_color()
 
+for _stream in (sys.stdout, sys.stderr):          # ✓ and accents, also when Windows redirects the output
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 def _c(text, code): return f"\033[{code}m{text}\033[0m" if _COLOR else text
 def green(t):  return _c(t, "32")
 def yellow(t): return _c(t, "33")
@@ -54,6 +58,13 @@ def step(n, msg): print(f"\n{bold(str(n) + '.')} {msg}")
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 HERE = Path(__file__).parent.resolve()
+
+# Files are always UTF-8 with Unix line endings: Windows would otherwise use its own.
+def _read(path) -> str:
+    return path.read_text(encoding="utf-8")
+
+def _write(path, text: str):
+    path.write_bytes(text.encode("utf-8"))
 
 def run(cmd, check=True):
     subprocess.run(cmd, shell=True, check=check, cwd=HERE)
@@ -176,6 +187,23 @@ def ensure_git():
     print(f"  Install Git from: {cyan('https://git-scm.com/downloads')}")
     sys.exit(1)
 
+def _get_latest():
+    """Bring this folder up to date: with git if it was cloned, else by download."""
+    if (HERE / ".git").exists():
+        ensure_git()
+        run("git pull origin main")
+        return
+    import shutil, tarfile, tempfile
+    info("Downloading the latest version…")
+    with tempfile.TemporaryDirectory() as tmp:
+        file = Path(tmp) / "latest.tar.gz"
+        subprocess.run(["curl", "-fsSL", "-o", str(file),
+                        "https://github.com/mnavas/taximeter/archive/refs/heads/main.tar.gz"], check=True)
+        with tarfile.open(file) as t:
+            t.extractall(tmp)
+        new = next(p for p in Path(tmp).iterdir() if p.is_dir())
+        shutil.copytree(new, HERE, dirs_exist_ok=True)   # your settings and data are not in it
+
 # ── Network ───────────────────────────────────────────────────────────────────
 
 def get_local_ips():
@@ -249,7 +277,7 @@ def _read_env_value(key: str) -> str:
         return ""
     # Last match wins, matching docker-compose's handling of duplicate keys.
     val = ""
-    for line in env.read_text().splitlines():
+    for line in _read(env).splitlines():
         if line.startswith(f"{key}="):
             val = line[len(key) + 1:].strip()
     return val
@@ -320,8 +348,9 @@ def _company_seed_sql() -> str:
 
 def _psql(sql: str, check=True):
     subprocess.run(
-        "docker compose exec -T db bash -c 'PGPASSWORD=$POSTGRES_PASSWORD psql -U postgres -d postgres'",
-        input=sql.encode(), shell=True, check=check, cwd=HERE,
+        ["docker", "compose", "exec", "-T", "db",
+             "bash", "-c", "PGPASSWORD=$POSTGRES_PASSWORD psql -U postgres -d postgres"],
+        input=sql.encode(), check=check, cwd=HERE,
     )
 
 
@@ -459,7 +488,7 @@ def cmd_install():
     supa_url = f"{parsed.scheme or 'http'}://{parsed.hostname or 'localhost'}:{api_port}"
     lan_ip = parsed.hostname if re.match(r"^\d+\.\d+\.\d+\.\d+$", parsed.hostname or "") else ""
     env_content = (
-        env_example.read_text()
+        _read(env_example)
         .replace("change-me-strong-password", postgres_password)
         .replace("change-me-at-least-32-chars-random-string", jwt_secret)
         .replace("change-me-random-string", internal_secret)
@@ -481,15 +510,15 @@ def cmd_install():
         "\n# --- This computer's network address, for the startup message ---\n"
         f"HOST_LAN_IP={lan_ip}\n"
     )
-    env_file.write_text(env_content)
+    _write(env_file, env_content)
     os.chmod(env_file, 0o600)   # secrets: readable by you only
     ok(".env saved.")
 
     kong_template = HERE / "docker" / "kong.yml.template"
     kong_out      = HERE / "docker" / "kong.yml"
     if kong_template.exists():
-        kong_out.write_text(
-            kong_template.read_text()
+        _write(kong_out,
+            _read(kong_template)
             .replace("${SUPABASE_ANON_KEY}",   anon_key)
             .replace("${SUPABASE_SERVICE_KEY}", service_key)
         )
@@ -578,12 +607,12 @@ def _patch_kong() -> bool:
     kong = HERE / "docker" / "kong.yml"
     if not kong.exists():
         return False
-    text = kong.read_text()
+    text = _read(kong)
     fixed = text.replace("url: http://realtime:4000/socket/",
                          "url: http://realtime-dev.supabase-realtime:4000/socket/")
     if fixed == text:
         return False
-    kong.write_text(fixed)
+    _write(kong, fixed)
     ok("docker/kong.yml updated (live updates).")
     return True
 
@@ -600,9 +629,9 @@ def _apply_migrations():
             continue
         try:
             subprocess.run(
-                "docker compose exec -T -e PGOPTIONS=--client-min-messages=warning db bash -c "
-                "'PGPASSWORD=$POSTGRES_PASSWORD psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres'",
-                input=f.read_bytes(), shell=True, check=True, cwd=HERE, stdout=subprocess.DEVNULL,
+                ["docker", "compose", "exec", "-T", "-e", "PGOPTIONS=--client-min-messages=warning", "db",
+             "bash", "-c", "PGPASSWORD=$POSTGRES_PASSWORD psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres"],
+                input=f.read_bytes(), check=True, cwd=HERE, stdout=subprocess.DEVNULL,
             )
             ok(f"Database: {f.name}")
         except subprocess.CalledProcessError:
@@ -613,18 +642,16 @@ def _apply_migrations():
 
 def cmd_update():
     print(f"\n{bold('Taximeter — Update')}\n")
-    step(1, "Checking Git…")
-    ensure_git()
-    step(2, "Pulling latest version…")
-    run("git pull origin main")
-    step(3, "Rebuilding app image…")
+    step(1, "Pulling latest version…")
+    _get_latest()
+    step(2, "Rebuilding app image…")
     run("docker compose build taximeter")
-    step(4, "Restarting…")
+    step(3, "Restarting…")
     kong_changed = _patch_kong()
     run("docker compose up -d")
     if kong_changed:
         run("docker compose restart kong")
-    step(5, "Updating the database…")
+    step(4, "Updating the database…")
     _fill_env_defaults()
     _wait_for_supabase()
     _apply_migrations()
@@ -641,10 +668,10 @@ def _fill_env_defaults():
     host = urlparse(_read_env_value("NEXT_PUBLIC_APP_URL")).hostname or ""
     if re.match(r"^\d+\.\d+\.\d+\.\d+$", host) and not host.startswith("127."):
         env = _env_file()
-        text = env.read_text()
+        text = _read(env)
         if not text.endswith("\n"):
             text += "\n"
-        env.write_text(text + f"\n# --- Network address (added by ./taximeter update) ---\nHOST_LAN_IP={host}\n")
+        _write(env, text + f"\n# --- Network address (added by ./taximeter update) ---\nHOST_LAN_IP={host}\n")
         ok(f"Saved the network address ({host}) for the startup links.")
         run("docker compose up -d taximeter")
 

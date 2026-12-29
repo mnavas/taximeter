@@ -55,3 +55,6 @@ next-env.d.ts
 /docs/roadmap.md
 /docs/old/
 /docs/v*/
+
+# private Python for computers without one
+.tools/
