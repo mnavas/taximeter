@@ -50,6 +50,36 @@ central cloud. Each install is an island.
 
 ---
 
+## Install it
+
+**Windows 10 or 11**
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and open it once.
+2. [Download the ZIP](https://github.com/mnavas/taximeter/archive/refs/heads/main.zip), right-click it, choose **Extract All**, and put the folder where it can stay.
+3. Double-click **install.bat** and answer its questions. If Windows says it protected your PC, click **More info**, then **Run anyway**.
+
+**After that, on Windows:** open the folder, click its address bar, type `cmd` and press Enter. In the window that opens, type `taximeter start` (it prints the address to open), `taximeter stop` or `taximeter update`. After restarting the computer, just open Docker Desktop: the server comes back by itself, unless you had stopped it.
+
+**Mac**
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and open it once. Then in Terminal:
+
+```bash
+curl -fsSL https://github.com/mnavas/taximeter/archive/main.tar.gz | tar xz && cd taximeter-main && ./taximeter install
+```
+
+**Linux**
+
+```bash
+git clone https://github.com/mnavas/taximeter.git
+cd taximeter
+./taximeter install
+```
+
+The full walkthrough is in [Installation & First-Time Setup](docs/install.md).
+
+---
+
 ## Documentation
 
 | Guide | For |

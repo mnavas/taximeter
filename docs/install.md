@@ -60,6 +60,8 @@ GitHub and extract it to a folder named `taximeter`.
 **Windows:** double-click `install.bat` in the folder. If Windows says it protected your PC, click
 **More info**, then **Run anyway**. (Or type `taximeter install` in Command Prompt.)
 
+**After that, on Windows:** open the folder, click its address bar, type `cmd` and press Enter. In the window that opens, type `taximeter start` (it prints the address to open), `taximeter stop` or `taximeter update`. After restarting the computer, just open Docker Desktop: the server comes back by itself, unless you had stopped it.
+
 The wizard asks a few questions, then does everything automatically:
 
 **Question 1 — Server URL**
