@@ -65,7 +65,7 @@ central cloud. Each install is an island.
 
 ## Status
 
-v0.4.0: the self-hosted stack, management CLI, company dashboard (overview, live map, taxis, drivers
+v0.4.1: the self-hosted stack, management CLI, company dashboard (overview, live map, taxis, drivers
 with QR phone linking, fares, settings with a printable rider QR), dispatch (ride request → accept
 with ETA → rider's code check) and the **meter**: the driver app prices each ride with your tiers,
 the server recalculates and saves it with its route, and the rider gets a receipt. Riders without

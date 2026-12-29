@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1 — 2026-12-29 · Security
+
+**Update now: `./taximeter update`.** Your data stays.
+
+- **The database admin (port 3001) answered to the whole network, without a password.** Anyone on the
+  same Wi-Fi could read and change everything, accounts included. Now it opens only on the server itself.
+- **`restore` said it worked and changed nothing** on a server with data. It is new: database and photos in
+  one file, all or nothing, with a copy of what you had. `update` makes a backup first.
+- Any signed-in account could replace the photos of drivers and taxis, and anyone could list them. Only the
+  office can now.
+
 ## 0.4.0 — "Cuentas claras" (2026-12-27)
 
 After pulling, run `./taximeter update` once: it applies a database migration that Reports needs.

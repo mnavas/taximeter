@@ -19,8 +19,8 @@ All management runs through one command (`taximeter` on Windows):
 ./taximeter seed         Insert/update the company row from .env
 ./taximeter storage-setup Configure the media storage bucket + policies (idempotent)
 ./taximeter add-admin    Create a dashboard admin (email + password)
-./taximeter backup       Dump the database to backups/
-./taximeter restore      Restore a backup: ./taximeter restore backups/file.sql
+./taximeter backup       Save the database and the photos to backups/
+./taximeter restore      Bring a backup back: ./taximeter restore backups/file.tar.gz
 ./taximeter hostname     List the URLs the server is reachable at
 ./taximeter keys         Show the generated secrets (truncated)
 ./taximeter help         Show all commands
@@ -33,13 +33,16 @@ All management runs through one command (`taximeter` on Windows):
 | Default port | Service | Access | Setting in `.env` |
 |---|---|---|---|
 | 3000 | Taximeter dashboard and the phone apps' API | Staff, drivers' and riders' phones | `WEB_PORT` |
-| 3001 | Supabase Studio | Database admin UI — keep private | `STUDIO_PORT` |
+| 3001 | Supabase Studio | Database admin. **No password**: only on the server itself | `STUDIO_PORT` |
 | 8000 | Supabase API (Kong) | Used by the dashboard | `API_PORT` |
 | 8443 | Supabase API over https | Optional | `API_HTTPS_PORT` |
 
 If a port is already taken when you install, the installer picks the next free one and saves it
 in `.env`; `./taximeter start` prints the links with the ports in use. Expose the dashboard port
-to the internet for the apps to reach from mobile data; keep Studio private.
+to the internet for the apps to reach from mobile data.
+
+To open Studio from another computer, make a tunnel: `ssh -L 3001:localhost:3001 you@server`, then
+`http://localhost:3001`. Up to 0.4.0 it answered to the whole network: update if you run one of those.
 
 ---
 
@@ -49,17 +52,19 @@ to the internet for the apps to reach from mobile data; keep Studio private.
 ./taximeter backup
 ```
 
-Writes a timestamped SQL dump to `backups/taximeter_db_<timestamp>.sql`. Copy these somewhere safe
-(another disk, object storage). Back up before every update.
-
-Restore:
+Saves the database (drivers, taxis, trips, accounts) and the photos in one
+`backups/taximeter_<time>.tar.gz`. **Copy it to another computer or a USB drive**, somewhere only you
+can open: it holds your customers' data.
 
 ```bash
-./taximeter restore backups/taximeter_db_20260101_120000.sql
-./taximeter restart
+./taximeter restore backups/taximeter_20270115_180000.tar.gz
 ```
 
-Restore **overwrites** the current database — you'll be asked to confirm.
+Restoring replaces today's data with the backup's. It saves what you have now first and prints how to
+undo it; if the database refuses the backup, nothing changes. Backups from older versions (`.sql`) work too.
+
+> Up to 0.4.0, `restore` said "Database restored" and changed nothing on a server that already had
+> data. If you relied on it, update and restore again.
 
 ---
 
@@ -129,7 +134,7 @@ clear marks yet; they are in the `mark` table (Studio, port 3001).
 - `docker/kong.yml` is generated from the template with your real keys and is also git-ignored.
 - Put the server behind HTTPS (a reverse proxy such as Caddy or Nginx with a certificate) for
   production; phones should pair over `https://`.
-- Keep Supabase Studio (port 3001) off the public internet.
+- Never remove `127.0.0.1` from Studio's port in `docker-compose.yml`: it has no password.
 
 ---
 
@@ -184,4 +189,4 @@ saved it.)
 | `.env` | All configuration and secrets (git-ignored) |
 | `docker/kong.yml` | Generated gateway config (git-ignored) |
 | `supabase/migrations/` | Database schema, run in order on a fresh DB |
-| `backups/` | Your database dumps |
+| `backups/` | Your backups: private, copy them elsewhere |
