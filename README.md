@@ -40,7 +40,7 @@ central cloud. Each install is an island.
 
 **Android apps (in Spanish):**
 
-- Drivers: [download `taximeter-conductor.apk`](https://github.com/mnavas/taximeter/releases/download/conductor-v2.1.0/taximeter-conductor.apk).
+- Drivers: [download `taximeter-conductor.apk`](https://github.com/mnavas/taximeter/releases/download/conductor-v2.1.1/taximeter-conductor.apk).
   Works with a company, or alone with the published fares of 24 cities.
 - Passengers: [download `taximeter-pasajero.apk`](https://github.com/mnavas/taximeter/releases/download/pasajero-v1.1.1/taximeter-pasajero.apk).
   They scan your company's code once.
