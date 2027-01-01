@@ -1,9 +1,9 @@
 // Run: node tests/tarifa.test.mjs
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { addFix, compare, crossoverKmh, fare, haversine, money, nearest, newRide, rateAt } from '../assets/tarifa.js'
+import { addFix, compare, crossoverKmh, current, fare, haversine, money, nearest, newRide, rateAt } from '../assets/tarifa.js'
 
-const { cities } = JSON.parse(readFileSync(new URL('../tarifas/tarifas.json', import.meta.url)))
+const book = JSON.parse(readFileSync(new URL('../tarifas/tarifas.json', import.meta.url))), { cities } = book
 const c = Object.fromEntries(cities.map((x) => [x.id, x]))
 const at = (iso) => new Date(iso)
 const test = (n, f) => { f(); console.log('✓', n) }
@@ -17,6 +17,13 @@ test('every city is complete, has a source and covers 24 hours', () => {
     for (const r of x.rates) for (const k of ['flagfall', 'per_km', 'per_min_wait', 'minimum']) assert.ok(r[k] > 0, `${x.id} ${k}`)
     const mins = x.rates.reduce((s, r) => { const m = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); return s + ((m(r.to) - m(r.from) + 1440) % 1440 || 1440) }, 0)
     assert.equal(mins, 1440, x.id)
+  }
+})
+test('the app can take this file: date at the top not older than any city, whole fares', () => {
+  assert.equal(book.format, 1)   // the driver app ignores a higher one
+  for (const x of cities) {
+    assert.ok(x.checked <= book.updated, `${x.id}: put today's date in "updated"`); assert.ok([0, 2].includes(x.decimals))
+    if (x.next) { assert.match(x.next.from, /^\d{4}-\d\d-\d\d$/); assert.deepEqual(x.next.rates.map((r) => [r.name, r.from, r.to]), x.rates.map((r) => [r.name, r.from, r.to])) }
   }
 })
 test('day and night follow the city clock', () => {
@@ -35,6 +42,26 @@ test('fares worked out by hand', () => {
   assert.equal(fare(c.cali.rates[1], 1, 0, 0).total, 8900)  // minimum 7100 + night 1800
   assert.equal(fare(c.bogota.rates[0], 10, 5, 0).total, 22388) // 4500 + 15900 + 1987.5
   for (const x of cities) { const f = fare(x.rates[0], 6, 3, x.decimals); assert.ok(Math.abs(f.lines.reduce((s, l) => s + l.amount, 0) - f.total) <= 2 * 10 ** -x.decimals) }
+})
+test('the start already pays for the first metres', () => {
+  const [day, night] = c.montevideo.rates
+  assert.equal(fare(day, 5, 0).total, 273.32)       // 70.95 + 49 × 4.13
+  assert.equal(fare(day, 0.1, 0).total, 70.95)
+  assert.equal(fare(night, 0, 0).total, 85.14)      // 20 % more
+  assert.equal(fare(c['punta-del-este'].rates[0], 0.7, 0).total, 90.45)
+  assert.ok(Math.abs(fare(c['punta-del-este'].rates[0], 2.1, 0).total - 220.45) < 0.02) // + 10 × 13.00
+})
+test('a decreed increase takes over on its day, in the city', () => {
+  const b = c['buenos-aires']
+  assert.equal(fare(b.rates[0], 5, 4, 0).total, 9945)   // 2550 + 25 × 255 + 4 × 255
+  assert.equal(current(b, at('2027-02-01T02:59:00Z')).rates[0].flagfall, 2550)  // still 31 January there
+  assert.equal(current(b, at('2027-02-01T03:00:00Z')).rates[0].flagfall, 3100)
+  assert.equal(current(c.cuenca), c.cuenca)
+})
+test('argentine and mexican units', () => {
+  assert.equal(fare(c['la-plata'].rates[0], 1.3, 0, 0).total, 4000)   // 2000 + 10 × 200
+  assert.equal(fare(c['ciudad-de-mexico'].rates[0], 2, 3).total, 21.58) // 8.74 + 8 × 1.07 + 4 × 1.07
+  assert.equal(rateAt(c['la-plata'], at('2026-12-20T15:00:00Z')).name, 'Noche o domingo')
 })
 test('money', () => { assert.equal(money(2.5, c.cuenca), '$2.50'); assert.equal(money(22388, c.bogota), '$22.388'); assert.equal(money(800, c.cali), '$800') })
 test('nearest city, or none', () => {

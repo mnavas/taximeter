@@ -1,5 +1,12 @@
 # Changelog
 
+## Public pages — 2026-12-31
+
+- **Fares of 18 more cities** in Argentina, Chile, Mexico and Uruguay (24 in all), each with its source. Cities are grouped by country.
+- The start of the fare can include the first metres (Uruguay), and an increase already decreed takes over on its day (Buenos Aires, 1 February 2027).
+- The driver app reads its fares from this site's `tarifas.json`. How to change one: README, "The public pages".
+- The driver and passenger apps for Android can be downloaded from the releases page.
+
 ## 0.4.1 — 2026-12-29 · Security
 
 **Update now: `./taximeter update`.** Your data stays.

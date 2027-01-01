@@ -1,9 +1,12 @@
-import { fare, money, rateAt } from './tarifa.js'
+import { current, fare, money, rateAt } from './tarifa.js'
 const $ = (id) => document.getElementById(id)
 const root = document.querySelector('[data-calc]')
-const { cities } = await fetch(new URL('../tarifas/tarifas.json', import.meta.url)).then((r) => r.json())
+const cities = (await fetch(new URL('../tarifas/tarifas.json', import.meta.url)).then((r) => r.json())).cities.map((c) => current(c))
 const sel = $('c-city'), rate = $('c-rate')
-sel.replaceChildren(...cities.map((c) => new Option(`${c.city}, ${c.country}`, c.id)))
+sel.replaceChildren(...[...new Set(cities.map((c) => c.country))].map((n) => {
+  const g = document.createElement('optgroup'); g.label = n
+  g.append(...cities.filter((c) => c.country === n).map((c) => new Option(c.city, c.id))); return g
+}))
 sel.value = root.dataset.calc || 'cuenca'
 function rates() {
   const c = cities.find((x) => x.id === sel.value)

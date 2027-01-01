@@ -1,5 +1,5 @@
 // Lets the ride checker open without signal. Fresh files first; the saved copy only when offline.
-const CACHE = 'taximeter-v1'
+const CACHE = 'taximeter-v2'
 const FILES = ['medidor.html', 'assets/site.css', 'assets/medidor.js', 'assets/tarifa.js', 'tarifas/tarifas.json', 'assets/archivo.woff2', 'assets/geist.woff2', 'assets/geist-mono.woff2', 'manifest.webmanifest', 'assets/icon.svg']
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting() })
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('taximeter-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())))

@@ -9,6 +9,12 @@ export function localClock(at, tz) {
   return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')), min: Number(get('hour')) * 60 + Number(get('minute')) }
 }
 
+/** The city with the fare of that day: some increases are decreed months ahead (`next`). */
+export function current(city, at = new Date()) {
+  const n = city.next
+  return n && at.toLocaleDateString('sv-SE', { timeZone: city.tz }) >= n.from ? { ...city, ...n, next: undefined } : city
+}
+
 export function rateAt(city, at) {
   const { day, min } = localClock(at, city.tz)
   if (day === 0 && city.sunday_as) return city.rates.find((r) => r.name === city.sunday_as)
@@ -24,9 +30,11 @@ export const crossoverKmh = (r) => (r.per_km > 0 ? (r.per_min_wait * 60) / r.per
 /** km = kilometres charged as distance, waitMin = minutes charged as time. The minimum covers the ride; a surcharge goes on top. */
 export function fare(r, km, waitMin, decimals = 2) {
   const round = (n) => Math.round((n + Number.EPSILON) * 10 ** decimals) / 10 ** decimals
+  const inc = r.included_km ?? 0
+  km = Math.max(0, km - inc)   // the start already pays for the first metres in some cities
   const lines = [
-    { label: 'Arranque', amount: round(r.flagfall) },
-    { label: `${km.toFixed(1)} km`, amount: round(r.per_km * km) },
+    { label: inc ? `Arranque (incluye ${inc * 1000} m)` : 'Arranque', amount: round(r.flagfall) },
+    { label: `${km.toFixed(1)} km${inc ? ' más' : ''}`, amount: round(r.per_km * km) },
     { label: `${Math.round(waitMin)} min de espera`, amount: round(r.per_min_wait * waitMin) },
   ]
   const sum = r.flagfall + r.per_km * km + r.per_min_wait * waitMin

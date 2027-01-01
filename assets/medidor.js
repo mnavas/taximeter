@@ -1,11 +1,11 @@
 // Measures a ride on this phone. Nothing is sent anywhere: the position never leaves the page.
-import { addFix, compare, crossoverKmh, fare, money, nearest, newRide, rateAt } from './tarifa.js'
+import { addFix, compare, crossoverKmh, current, fare, money, nearest, newRide, rateAt } from './tarifa.js'
 const $ = (id) => document.getElementById(id)
 const KEY = 'tm.ride.v1', OWN = 'tm.own.v1', LOG = 'tm.log.v1'
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
 const write = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)) } catch { /* private window: the ride still works, it just isn't kept */ } }
 
-const { cities } = await fetch(new URL('../tarifas/tarifas.json', import.meta.url)).then((r) => r.json())
+const cities = (await fetch(new URL('../tarifas/tarifas.json', import.meta.url)).then((r) => r.json())).cities.map((c) => current(c))
 let own = read(OWN), ride = null, city = null, rate = null, watch = null, timer = null, lock = null, saved = 0, result = null
 
 const show = (id) => { for (const s of ['setup', 'running', 'done']) $(s).hidden = s !== id; window.scrollTo(0, 0) }
@@ -13,7 +13,10 @@ const say = (t) => { $('msg').textContent = t; $('msg').hidden = !t }
 const all = () => (own ? [...cities, own] : cities)
 
 function fill(id) {
-  $('city').replaceChildren(...all().map((c) => new Option(c.id === 'propia' ? 'Mi tarifa' : `${c.city}, ${c.country}`, c.id)), new Option('Otra ciudad: escribir la tarifa', '+'))
+  $('city').replaceChildren(...[...new Set(cities.map((c) => c.country))].map((n) => {
+    const g = document.createElement('optgroup'); g.label = n
+    g.append(...cities.filter((c) => c.country === n).map((c) => new Option(c.city, c.id))); return g
+  }), ...(own ? [new Option('Mi tarifa', 'propia')] : []), new Option('Otra ciudad: escribir la tarifa', '+'))
   if (all().some((c) => c.id === id)) $('city').value = id
   pick()
 }
@@ -23,7 +26,7 @@ function pick() {
   if (custom) return
   city = all().find((c) => c.id === $('city').value)
   rate = rateAt(city, new Date())
-  $('info').textContent = `${rate.name}: arranque ${money(rate.flagfall, city)}, km ${money(rate.per_km, city)}, espera ${money(rate.per_min_wait, city)} por minuto, mínima ${money(rate.minimum, city)}.`
+  $('info').textContent = `${rate.name}: arranque ${money(rate.flagfall, city)}${rate.included_km ? ` con ${rate.included_km * 1000} m incluidos` : ''}, km ${money(rate.per_km, city)}, espera ${money(rate.per_min_wait, city)} por minuto, mínima ${money(rate.minimum, city)}.`
     + (city.status === 'antigua' ? ` Es de ${city.since} y no la pudimos confirmar.` : '')
 }
 function saveOwn() {

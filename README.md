@@ -38,9 +38,14 @@ passengers use two dedicated mobile apps that sync to *that company's* server.
 A phone pairs to a company's server by scanning a **QR code** — no app-store account linking, no
 central cloud. Each install is an island.
 
-**Passenger app for Android (in Spanish):**
-[download `taximeter-pasajero.apk`](https://github.com/mnavas/taximeter/releases/download/pasajero-v1.1.1/taximeter-pasajero.apk).
-Passengers scan your company's code once; it needs server 0.3.0 or newer.
+**Android apps (in Spanish):**
+
+- Drivers: [download `taximeter-conductor.apk`](https://github.com/mnavas/taximeter/releases/download/conductor-v2.1.0/taximeter-conductor.apk).
+  Works with a company, or alone with the published fares of 24 cities.
+- Passengers: [download `taximeter-pasajero.apk`](https://github.com/mnavas/taximeter/releases/download/pasajero-v1.1.1/taximeter-pasajero.apk).
+  They scan your company's code once.
+
+With a company, both need server 0.3.0 or newer.
 
 ---
 
@@ -127,7 +132,14 @@ No per-ride commission — ever.
 `index.html`, `medidor.html`, `empresas.html` and `tarifas/` are the project's website: official taxi
 fares with their sources, and a ride checker that runs in the phone's browser and sends nothing. They
 aren't part of the server. Fares live in [tarifas/tarifas.json](tarifas/tarifas.json); every fare needs
-a source. After changing one, run `python3 site/build.py`.
+a source. The website and the driver app both read that file, so changing it there is enough:
+
+1. Edit the city in `tarifas/tarifas.json` and put today's date in `updated` at the top and in the city's `checked`.
+2. Run `npm test` and `python3 site/build.py`.
+3. Commit and push. The website changes in a few minutes; the driver app downloads the new fares by itself
+   (twice a day at most, never during a ride), and tells the driver if their city changed.
+
+An increase with a date can be written ahead in `next` (see Buenos Aires): it takes over on its day.
 
 Tests: `npm test` (fares and reports), `tests/site.e2e.py` (the pages in a phone-sized browser).
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Builds the public pages from tarifas/tarifas.json. Run after changing a fare: python3 site/build.py"""
+import datetime
 import html
 import json
 from pathlib import Path
@@ -7,7 +8,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://mnavas.github.io/taximeter/"
 DATA = json.loads((ROOT / "tarifas/tarifas.json").read_text())
-CITIES = DATA["cities"]
+TODAY = datetime.date.today().isoformat()
+# An increase already decreed (`next`) takes over on its day: run this again then.
+CITIES = [{**c, **c["next"]} if c.get("next") and TODAY >= c["next"]["from"] else c for c in DATA["cities"]]
+COUNTRIES = list(dict.fromkeys(c["country"] for c in CITIES))
 MAIL = "mailto:warionv@gmail.com?subject="
 FIX = "https://github.com/mnavas/taximeter/issues/new?title=Tarifa%20de%20"
 e = html.escape
@@ -48,15 +52,19 @@ def chip(c):
     return '<span class="chip">Fuente de 2025 o 2026</span>' if c["status"] == "confirmada" else f'<span class="chip old">De {c["since"]}, sin confirmar</span>'
 
 
-def cards(up):
-    return "".join(f'''<a class="card" href="{up}tarifas/{c["id"]}.html"><h3>{e(c["city"])}, {e(c["country"])}</h3><p class="price">{money(c["rates"][0]["minimum"], c)}</p><p>carrera mínima{"" if len(c["rates"]) == 1 else " de día"}</p><p style="margin-top:10px">{chip(c)}</p></a>''' for c in CITIES)
+def cards(up, country):
+    return "".join(f'''<a class="card" href="{up}tarifas/{c["id"]}.html"><h3>{e(c["city"])}, {e(c["country"])}</h3><p class="price">{money(c["rates"][0]["minimum"], c)}</p><p>carrera mínima{"" if len(c["rates"]) == 1 else " de día"}</p><p style="margin-top:10px">{chip(c)}</p></a>''' for c in CITIES if c["country"] == country)
+
+
+def by_country(up):
+    return "".join(f'<h3 style="margin-top:30px">{n}</h3><div class="grid" style="margin-top:12px">{cards(up, n)}</div>' for n in COUNTRIES)
 
 
 SCRIPT = '<script type="module" src="{}assets/calc.js"></script>'
 
 page("index.html", "¿Cuánto cuesta el taxi? Tarifas y taxímetro para comprobar tu viaje",
      "Calcula cuánto debería costar tu viaje en taxi con la tarifa de tu ciudad y su fuente, o mídelo con el GPS del teléfono. Gratis y sin instalar nada.",
-     f'''<section><div class="wrap"><h2>Tarifas por ciudad, con su fuente</h2><p>Cada tarifa enlaza al documento o la noticia de donde sale y dice cuándo se revisó. Si no la pudimos confirmar, también lo dice.</p><div class="grid">{cards("")}</div></div></section>
+     f'''<section><div class="wrap"><h2>Tarifas por ciudad, con su fuente</h2><p>Cada tarifa enlaza al documento o la noticia de donde sale y dice cuándo se revisó. Si no la pudimos confirmar, también lo dice.</p>{by_country("")}</div></section>
 <section style="background:#F3EEE0"><div class="wrap"><h2>Mide tu viaje</h2><p>Abre la página al subir y toca Empezar. Al llegar, compara lo que te cobraron con la referencia.</p>
 <div class="grid"><div class="card"><h3>1. Elige tu ciudad</h3><p>Usa la hora de la ciudad para aplicar la tarifa de día o de noche. Si tu ciudad no está, escribe la tarifa.</p></div>
 <div class="card"><h3>2. Deja la pantalla encendida</h3><p>El navegador deja de medir si la apagas. La página la mantiene encendida cuando el teléfono lo permite.</p></div>
@@ -140,8 +148,8 @@ cd taximeter
 <p style="margin-top:26px"><a href="{DOC}guia-cooperativas.md">Guía rápida para la central</a> · <a href="{DOC}daily-use.md">Documentación completa (en inglés)</a></p></div></section>''',
      '''<div style="padding:30px 0 54px"><h1 style="font-size:clamp(34px,5.4vw,56px);max-width:17ch">Tu cooperativa, con su <em style="font-style:normal;color:var(--y)">propia central</em></h1><p style="color:#C5C9D3;font-size:18px;margin:18px 0 26px;max-width:54ch">Mapa en vivo, pedidos y cuentas por conductor. Los datos quedan en tu servidor y nadie se lleva una parte de cada carrera.</p><p class="row"><a class="btn" href="mailto:warionv@gmail.com?subject=Sistema%20para%20mi%20cooperativa">Pedir una demostración</a></p></div>''')
 
-page("tarifas/index.html", "Tarifas de taxi por ciudad, con su fuente", "Arranque, kilómetro, minuto de espera y carrera mínima de taxi en Ecuador y Colombia, con enlace a la fuente y fecha de revisión.",
-     f'''<section><div class="wrap"><div class="grid" style="margin-top:0">{cards("../")}</div>
+page("tarifas/index.html", "Tarifas de taxi por ciudad, con su fuente", f"Arranque, kilómetro, minuto de espera y carrera mínima de taxi en {', '.join(COUNTRIES[:-1])} y {COUNTRIES[-1]}, con enlace a la fuente y fecha de revisión.",
+     f'''<section><div class="wrap">{by_country("../")}
 <h2 style="margin-top:48px">¿Falta tu ciudad o cambió una tarifa?</h2><p>Mándame el enlace a la ordenanza, el decreto o la noticia. Sin una fuente no publico la tarifa, porque alguien la va a usar para reclamar un cobro.</p><p class="row" style="margin-top:18px"><a class="btn dark" href="{MAIL}Tarifa%20de%20mi%20ciudad">Enviar una tarifa</a><a class="btn line" href="tarifas.json">Descargar los datos (JSON)</a></p></div></section>''',
      '<div style="padding:26px 0 44px"><h1 style="font-size:clamp(32px,5vw,48px)">Tarifas de taxi por ciudad</h1><p style="color:#C5C9D3;margin-top:12px;max-width:60ch">Revisadas el ' + "/".join(reversed(DATA["updated"].split("-"))) + '.</p></div>', up="../")
 
@@ -150,8 +158,8 @@ for c in CITIES:
     def line(label, k):
         return f'<tr><th scope="row">{label}</th>' + "".join(f"<td>{money(x[k], c) if x.get(k) else '—'}</td>" for x in r) + "</tr>"
     head = "".join(f'<th scope="col">{e(x["name"])}{"" if x["from"] == x["to"] else f"<br>{x["from"]} a {x["to"]}"}</th>' for x in r)
-    rows = line("Arranque", "flagfall") + line("Kilómetro", "per_km") + line("Minuto de espera", "per_min_wait") + line("Carrera mínima", "minimum") + (line("Recargo", "surcharge") if any(x.get("surcharge") for x in r) else "")
-    five = max(r[0]["flagfall"] + 5 * r[0]["per_km"] + 4 * r[0]["per_min_wait"], r[0]["minimum"])
+    rows = line("Arranque" + (f' (incluye {round(r[0]["included_km"] * 1000)} m)' if r[0].get("included_km") else ""), "flagfall") + line("Kilómetro", "per_km") + line("Minuto de espera", "per_min_wait") + line("Carrera mínima", "minimum") + (line("Recargo", "surcharge") if any(x.get("surcharge") for x in r) else "")
+    five = max(r[0]["flagfall"] + (5 - r[0].get("included_km", 0)) * r[0]["per_km"] + 4 * r[0]["per_min_wait"], r[0]["minimum"])
     checked = "/".join(reversed(c["checked"].split("-")))
     src = f'<a href="{e(c["source"]["url"])}">{e(c["source"]["name"])}</a>' + (f'; <a href="{e(c["source2"]["url"])}">{e(c["source2"]["name"])}</a>' if "source2" in c else "")
     old = f'<p class="note"><strong>Tarifa sin confirmar.</strong> {e(c["note"])}</p>' if c["status"] == "antigua" else (f'<p class="muted">{e(c["note"])}</p>' if "note" in c else "")
@@ -164,8 +172,8 @@ for c in CITIES:
          up="../", extra=SCRIPT.format("../"))
 
 page("privacidad.html", "Privacidad de la app Taximeter Conductor", "Qué guarda la app Taximeter Conductor, dónde queda y cómo borrarlo.",
-     f'''<section><div class="wrap"><p>Vigente desde el 27 de diciembre de 2026. Responsable de la app: Mario Navas, <a href="{MAIL}Privacidad">por correo</a>.</p>
-<h2 style="margin-top:34px">Si trabajas por tu cuenta</h2><p>Tus carreras, gastos, kilómetros, nombre y placa se guardan solo en tu teléfono. La app no los envía a nadie. No hay cuenta, anuncios ni seguimiento. Si compartes tu mes, tú eliges a quién.</p>
+     f'''<section><div class="wrap"><p>Vigente desde el 31 de diciembre de 2026. Responsable de la app: Mario Navas, <a href="{MAIL}Privacidad">por correo</a>.</p>
+<h2 style="margin-top:34px">Si trabajas por tu cuenta</h2><p>Tus carreras, gastos, kilómetros, nombre y placa se guardan solo en tu teléfono. La app no los envía a nadie. No hay cuenta, anuncios ni seguimiento. Para tener las tarifas al día, la app descarga de este sitio un archivo público con las tarifas; es una descarga común, sin datos tuyos ni de tus carreras. Si compartes tu mes, tú eliges a quién.</p>
 <h2 style="margin-top:34px">Si trabajas con una cooperativa o empresa</h2><p>Cuando escaneas su código, la app envía al servidor de esa cooperativa tu ubicación mientras estás en servicio, vas a recoger a alguien o llevas a un pasajero. También envía cada carrera: ruta, distancia, tiempo, valor y forma de pago. Esa cooperativa guarda los datos y decide cuánto tiempo.</p>
 <h2 style="margin-top:34px">Ubicación con la pantalla apagada</h2><p>La app usa tu ubicación para medir la carrera y tus kilómetros sin pasajero. Empieza cuando tú inicias el turno o la carrera y sigue con la pantalla apagada o con otra app abierta. Mientras lo hace ves una notificación. Se detiene cuando terminas.</p>
 <h2 style="margin-top:34px">Cámara y notificaciones</h2><p>La cámara solo lee el código de tu cooperativa; no guarda fotos. Las notificaciones avisan de pedidos y muestran que el taxímetro sigue en marcha.</p>

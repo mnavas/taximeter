@@ -1,6 +1,7 @@
 {
   "about": "Tarifas de taxi con su fuente. 'confirmada': la fuente es de 2025 o 2026. 'antigua': la última fuente encontrada es anterior y puede haber cambiado. Para corregir una, abre un issue en el repositorio con el enlace al documento oficial.",
-  "updated": "2026-12-27",
+  "format": 1,
+  "updated": "2026-12-31",
   "cities": [
     {
       "id": "cuenca", "city": "Cuenca", "country": "Ecuador", "cc": "EC", "lat": -2.9001, "lng": -79.0059, "radius_km": 25,
@@ -60,6 +61,382 @@
       "rates": [
         { "name": "Día", "from": "06:00", "to": "19:00", "flagfall": 3700, "per_km": 1875, "per_min_wait": 180, "minimum": 7100 },
         { "name": "Noche", "from": "19:00", "to": "06:00", "flagfall": 3700, "per_km": 1875, "per_min_wait": 180, "minimum": 7100, "surcharge": 1800 }
+      ]
+    },
+    {
+      "id": "buenos-aires",
+      "city": "Buenos Aires",
+      "country": "Argentina",
+      "cc": "AR",
+      "lat": -34.6037,
+      "lng": -58.3816,
+      "radius_km": 16,
+      "symbol": "$",
+      "decimals": 0,
+      "tz": "America/Argentina/Buenos_Aires",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Decreto 373/2026, Gobierno de la Ciudad de Buenos Aires", "url": "https://boletinoficial.buenosaires.gob.ar/normativaba/norma/885043"},
+      "note": "Ficha de $255 cada 200 metros o por minuto de espera; de noche, $306. El mismo decreto sube la ficha a $310 desde el 1 de febrero de 2027.",
+      "next": { "from": "2027-02-01", "note": "Ficha de $310 cada 200 metros o por minuto de espera; de noche, $372. Son los valores del decreto desde el 1 de febrero de 2027.", "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 3100, "per_km": 1550.0, "per_min_wait": 310.0, "minimum": 3100},
+        {"name": "Noche", "from": "22:00", "to": "06:00", "flagfall": 3720, "per_km": 1860.0, "per_min_wait": 372.0, "minimum": 3720}
+      ] },
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 2550, "per_km": 1275.0, "per_min_wait": 255.0, "minimum": 2550},
+        {"name": "Noche", "from": "22:00", "to": "06:00", "flagfall": 3060, "per_km": 1530.0, "per_min_wait": 306.0, "minimum": 3060}
+      ]
+    },
+    {
+      "id": "cordoba",
+      "city": "Córdoba",
+      "country": "Argentina",
+      "cc": "AR",
+      "lat": -31.4167,
+      "lng": -64.1833,
+      "radius_km": 16,
+      "symbol": "$",
+      "decimals": 0,
+      "tz": "America/Argentina/Cordoba",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Cadena 3, 11 de abril de 2026", "url": "https://www.cadena3.com/noticia/sociedad/rige-el-aumento-del-25-en-la-tarifa-de-taxis-en-cordoba-desde-este-sabado_539556"},
+      "source2": {"name": "Hoy Día Córdoba, 13 de junio de 2025 (metros y espera)", "url": "https://hoydia.com.ar/economia/aumentan-las-tarifas-de-taxis-remises-e-itv-en-cordoba/"},
+      "note": "Ficha de $150 cada 100 metros o por minuto de espera; de noche, $175. Las fuentes no dan el horario nocturno: usamos de 22:00 a 06:00, el habitual en otras ciudades argentinas.",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 1900, "per_km": 1500, "per_min_wait": 150, "minimum": 1900},
+        {"name": "Noche", "from": "22:00", "to": "06:00", "flagfall": 2200, "per_km": 1750, "per_min_wait": 175, "minimum": 2200}
+      ]
+    },
+    {
+      "id": "rosario",
+      "city": "Rosario",
+      "country": "Argentina",
+      "cc": "AR",
+      "lat": -32.9442,
+      "lng": -60.6505,
+      "radius_km": 15,
+      "symbol": "$",
+      "decimals": 0,
+      "tz": "America/Argentina/Buenos_Aires",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Conclusión, 3 de marzo de 2026", "url": "https://www.conclusion.com.ar/la-ciudad/taxis-y-remises-de-rosario-ya-circulan-con-las-nuevas-tarifas/03/2026/"},
+      "note": "Ficha de $116 cada 100 metros o por minuto de espera, igual de día y de noche. Jubilados, estudiantes y otros grupos tienen una tarifa promocional más baja.",
+      "rates": [
+        {"name": "Todo el día", "from": "00:00", "to": "00:00", "flagfall": 2752, "per_km": 1160.0, "per_min_wait": 116.0, "minimum": 2752}
+      ]
+    },
+    {
+      "id": "mendoza",
+      "city": "Mendoza",
+      "country": "Argentina",
+      "cc": "AR",
+      "lat": -32.8895,
+      "lng": -68.8458,
+      "radius_km": 18,
+      "symbol": "$",
+      "decimals": 0,
+      "tz": "America/Argentina/Mendoza",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Resolución 982 de 2026, Subsecretaría de Transporte de Mendoza", "url": "https://www.elsol.com.ar/wp-content/uploads/2026/07/pedido_320741_14072026.pdf"},
+      "source2": {"name": "Unidiversidad, 2021 (metros por ficha)", "url": "https://www.unidiversidad.com.ar/taxis-vs-apps-de-viajes-que-es-mas-barato-para-viajar"},
+      "note": "Taxis del Gran Mendoza. Ficha de $91 de día y $112 de noche, también por minuto de espera. La resolución no dice cada cuántos metros cae la ficha: usamos 80, el dato publicado en 2021.",
+      "rates": [
+        {"name": "Día", "from": "05:00", "to": "22:00", "flagfall": 1724, "per_km": 1137.5, "per_min_wait": 91, "minimum": 1724},
+        {"name": "Noche", "from": "22:00", "to": "05:00", "flagfall": 2060, "per_km": 1400.0, "per_min_wait": 112, "minimum": 2060}
+      ]
+    },
+    {
+      "id": "la-plata",
+      "city": "La Plata",
+      "country": "Argentina",
+      "cc": "AR",
+      "lat": -34.9215,
+      "lng": -57.9545,
+      "radius_km": 15,
+      "symbol": "$",
+      "decimals": 0,
+      "tz": "America/Argentina/Buenos_Aires",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Ordenanza 12718 de 2026, Municipalidad de La Plata", "url": "https://sibom.slyt.gba.gob.ar/bulletins/14934/contents/2386743"},
+      "note": "Ficha de $200 cada 130 metros; de noche, domingos y feriados, $260. La ordenanza no dice cuánto vale la espera: usamos una ficha por minuto, como en Buenos Aires y Rosario.",
+      "sunday_as": "Noche o domingo",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 2000, "per_km": 1538.4615, "per_min_wait": 200, "minimum": 2000},
+        {"name": "Noche o domingo", "from": "22:00", "to": "06:00", "flagfall": 2600, "per_km": 2000.0, "per_min_wait": 260, "minimum": 2600}
+      ]
+    },
+    {
+      "id": "mar-del-plata",
+      "city": "Mar del Plata",
+      "country": "Argentina",
+      "cc": "AR",
+      "lat": -38.0055,
+      "lng": -57.5426,
+      "radius_km": 18,
+      "symbol": "$",
+      "decimals": 0,
+      "tz": "America/Argentina/Buenos_Aires",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "La Capital de Mar del Plata, 4 de diciembre de 2025", "url": "https://www.lacapitalmdp.com/aumentan-20-la-tarifa-de-taxis-a-cuanto-se-va-la-bajada-de-bandera/"},
+      "source2": {"name": "La Capital, 28 de diciembre de 2026 (aumento en trámite)", "url": "https://www.lacapitalmdp.com/avanza-el-aumento-de-la-tarifa-de-taxis-en-mar-del-plata/"},
+      "note": "Ficha de $150 cada 160 metros o por minuto de espera; de noche, $180. A fines de diciembre de 2026 el Concejo estaba por subirla a $190 de día y $228 de noche: confirma si ya rige.",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 2250, "per_km": 937.5, "per_min_wait": 150, "minimum": 2250},
+        {"name": "Noche", "from": "22:00", "to": "06:00", "flagfall": 2700, "per_km": 1125.0, "per_min_wait": 180, "minimum": 2700}
+      ]
+    },
+    {
+      "id": "tucuman",
+      "city": "San Miguel de Tucumán",
+      "country": "Argentina",
+      "cc": "AR",
+      "lat": -26.8083,
+      "lng": -65.2176,
+      "radius_km": 14,
+      "symbol": "$",
+      "decimals": 0,
+      "tz": "America/Argentina/Tucuman",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Contexto Tucumán, 14 de agosto de 2026", "url": "https://www.contextotucuman.com/nota/406941/operativo-sorpresa-en-la-terminal-secuestraron-tres-taxis-con-los-relojes-adulterados-para-cobrar-mas-caro.html"},
+      "note": "Ficha de $120 cada 100 metros o por minuto de espera. Las fuentes no mencionan una tarifa nocturna.",
+      "rates": [
+        {"name": "Todo el día", "from": "00:00", "to": "00:00", "flagfall": 1200, "per_km": 1200.0, "per_min_wait": 120.0, "minimum": 1200}
+      ]
+    },
+    {
+      "id": "santiago",
+      "city": "Santiago",
+      "country": "Chile",
+      "cc": "CL",
+      "lat": -33.4489,
+      "lng": -70.6693,
+      "radius_km": 30,
+      "symbol": "$",
+      "decimals": 0,
+      "tz": "America/Santiago",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Resolución Exenta 4076 de 2026, Seremi de Transportes RM", "url": "https://mtt.gob.cl/wp-content/uploads/2026/07/132026Resex_4076.pdf"},
+      "source2": {"name": "Radiotaxis Chile (200 metros o 60 segundos)", "url": "https://radiotaxischile.cl/tarifas/"},
+      "note": "Taxi básico. Cada taxi elige su cobro entre $170 y $220 por cada 200 metros o 60 segundos de espera: usamos el máximo permitido, $220.",
+      "rates": [
+        {"name": "Todo el día", "from": "00:00", "to": "00:00", "flagfall": 500, "per_km": 1100.0, "per_min_wait": 220.0, "minimum": 500}
+      ]
+    },
+    {
+      "id": "ciudad-de-mexico",
+      "city": "Ciudad de México",
+      "country": "México",
+      "cc": "MX",
+      "lat": 19.4326,
+      "lng": -99.1332,
+      "radius_km": 28,
+      "symbol": "$",
+      "decimals": 2,
+      "tz": "America/Mexico_City",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Criterio Hidalgo, 29 de septiembre de 2026", "url": "https://www.criteriohidalgo.com/noticias/hidalgo/hidalgo-entre-los-estados-con-tarifa-fija-para-los-taxis"},
+      "source2": {"name": "Semovi, Ciudad de México (horario)", "url": "http://www.comunicacion.cdmx.gob.mx/noticias/nota/semovi-taxi"},
+      "note": "Taxi libre: $1.07 cada 250 metros o 45 segundos; de noche, $1.28. El taxi de sitio y el radiotaxi cuestan más. La fuente no da el horario nocturno: usamos de 23:00 a 06:00, el que informa la Semovi.",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "23:00", "flagfall": 8.74, "per_km": 4.28, "per_min_wait": 1.4267, "minimum": 8.74},
+        {"name": "Noche", "from": "23:00", "to": "06:00", "flagfall": 10.48, "per_km": 5.12, "per_min_wait": 1.7067, "minimum": 10.48}
+      ]
+    },
+    {
+      "id": "san-luis-potosi",
+      "city": "San Luis Potosí",
+      "country": "México",
+      "cc": "MX",
+      "lat": 22.1565,
+      "lng": -100.9855,
+      "radius_km": 20,
+      "symbol": "$",
+      "decimals": 2,
+      "tz": "America/Mexico_City",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "El Universal San Luis Potosí, 16 de enero de 2026", "url": "https://sanluis.eluniversal.com.mx/estado/entra-en-vigor-aumento-a-tarifas-de-taxi-en-san-luis-potosi-asi-quedaron-los-nuevos-precios/"},
+      "source2": {"name": "Plano Informativo (horario)", "url": "https://planoinformativo.com/976791/asi-quedo-la-tarifa-de-servicio-de-taxi/"},
+      "note": "Zona metropolitana, taxi tomado en la calle: $1.90 cada 250 metros o 39 segundos. Pedido por teléfono o app, el banderazo es mayor. La tarifa se ajusta cada enero.",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "21:00", "flagfall": 16.8, "per_km": 7.6, "per_min_wait": 2.9231, "minimum": 16.8},
+        {"name": "Noche", "from": "21:00", "to": "06:00", "flagfall": 21.8, "per_km": 7.6, "per_min_wait": 2.9231, "minimum": 21.8}
+      ]
+    },
+    {
+      "id": "montevideo",
+      "city": "Montevideo",
+      "country": "Uruguay",
+      "cc": "UY",
+      "lat": -34.9011,
+      "lng": -56.1645,
+      "radius_km": 15,
+      "symbol": "$",
+      "decimals": 2,
+      "tz": "America/Montevideo",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Resolución 111/026, Ministerio de Economía y Finanzas (julio de 2026)", "url": "https://impo.com.uy/bases/resoluciones/111-2026"},
+      "note": "Departamento de Montevideo. La bajada de bandera incluye los primeros 100 metros. De noche, domingos y feriados el recargo máximo es del 20 %, y es el que usamos.",
+      "sunday_as": "Noche o domingo",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 70.95, "per_km": 41.3, "per_min_wait": 10.5495, "minimum": 70.95, "included_km": 0.1},
+        {"name": "Noche o domingo", "from": "22:00", "to": "06:00", "flagfall": 85.14, "per_km": 49.56, "per_min_wait": 12.6594, "minimum": 85.14, "included_km": 0.1}
+      ]
+    },
+    {
+      "id": "ciudad-de-la-costa",
+      "city": "Ciudad de la Costa",
+      "country": "Uruguay",
+      "cc": "UY",
+      "lat": -34.8167,
+      "lng": -55.95,
+      "radius_km": 12,
+      "symbol": "$",
+      "decimals": 2,
+      "tz": "America/Montevideo",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Resolución 111/026, Ministerio de Economía y Finanzas (julio de 2026)", "url": "https://impo.com.uy/bases/resoluciones/111-2026"},
+      "note": "Vale para todo Canelones. Desde el aeropuerto de Carrasco rige otra tarifa. La bajada de bandera incluye los primeros 700 metros. De noche, domingos y feriados el recargo máximo es del 20 %, y es el que usamos.",
+      "sunday_as": "Noche o domingo",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 81.11, "per_km": 83.3571, "per_min_wait": 10.4648, "minimum": 81.11, "included_km": 0.7},
+        {"name": "Noche o domingo", "from": "22:00", "to": "06:00", "flagfall": 97.33, "per_km": 100.0286, "per_min_wait": 12.5578, "minimum": 97.33, "included_km": 0.7}
+      ]
+    },
+    {
+      "id": "punta-del-este",
+      "city": "Punta del Este",
+      "country": "Uruguay",
+      "cc": "UY",
+      "lat": -34.9475,
+      "lng": -54.9338,
+      "radius_km": 20,
+      "symbol": "$",
+      "decimals": 2,
+      "tz": "America/Montevideo",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Resolución 111/026, Ministerio de Economía y Finanzas (julio de 2026)", "url": "https://impo.com.uy/bases/resoluciones/111-2026"},
+      "note": "Vale para todo Maldonado. La bajada de bandera incluye los primeros 700 metros. De noche, domingos y feriados el recargo máximo es del 20 %, y es el que usamos.",
+      "sunday_as": "Noche o domingo",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 90.45, "per_km": 92.8571, "per_min_wait": 11.6763, "minimum": 90.45, "included_km": 0.7},
+        {"name": "Noche o domingo", "from": "22:00", "to": "06:00", "flagfall": 108.54, "per_km": 111.4286, "per_min_wait": 14.0116, "minimum": 108.54, "included_km": 0.7}
+      ]
+    },
+    {
+      "id": "colonia",
+      "city": "Colonia del Sacramento",
+      "country": "Uruguay",
+      "cc": "UY",
+      "lat": -34.4626,
+      "lng": -57.8398,
+      "radius_km": 15,
+      "symbol": "$",
+      "decimals": 2,
+      "tz": "America/Montevideo",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Resolución 111/026, Ministerio de Economía y Finanzas (julio de 2026)", "url": "https://impo.com.uy/bases/resoluciones/111-2026"},
+      "note": "Vale para todo Colonia. La bajada de bandera incluye los primeros 700 metros. De noche, domingos y feriados el recargo máximo es del 20 %, y es el que usamos.",
+      "sunday_as": "Noche o domingo",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 81.11, "per_km": 83.3571, "per_min_wait": 10.4648, "minimum": 81.11, "included_km": 0.7},
+        {"name": "Noche o domingo", "from": "22:00", "to": "06:00", "flagfall": 97.33, "per_km": 100.0286, "per_min_wait": 12.5578, "minimum": 97.33, "included_km": 0.7}
+      ]
+    },
+    {
+      "id": "salto",
+      "city": "Salto",
+      "country": "Uruguay",
+      "cc": "UY",
+      "lat": -31.3833,
+      "lng": -57.9667,
+      "radius_km": 15,
+      "symbol": "$",
+      "decimals": 2,
+      "tz": "America/Montevideo",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Resolución 111/026, Ministerio de Economía y Finanzas (julio de 2026)", "url": "https://impo.com.uy/bases/resoluciones/111-2026"},
+      "note": "Departamento de Salto. La bajada de bandera incluye los primeros 250 metros. De noche, domingos y feriados el recargo máximo es del 20 %, y es el que usamos.",
+      "sunday_as": "Noche o domingo",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 99.63, "per_km": 57.6, "per_min_wait": 10.4045, "minimum": 99.63, "included_km": 0.25},
+        {"name": "Noche o domingo", "from": "22:00", "to": "06:00", "flagfall": 119.56, "per_km": 69.12, "per_min_wait": 12.4854, "minimum": 119.56, "included_km": 0.25}
+      ]
+    },
+    {
+      "id": "paysandu",
+      "city": "Paysandú",
+      "country": "Uruguay",
+      "cc": "UY",
+      "lat": -32.3214,
+      "lng": -58.0756,
+      "radius_km": 15,
+      "symbol": "$",
+      "decimals": 2,
+      "tz": "America/Montevideo",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Resolución 111/026, Ministerio de Economía y Finanzas (julio de 2026)", "url": "https://impo.com.uy/bases/resoluciones/111-2026"},
+      "note": "Es la tarifa de los departamentos sin una propia. La bajada de bandera incluye los primeros 250 metros. De noche, domingos y feriados el recargo máximo es del 20 %, y es el que usamos.",
+      "sunday_as": "Noche o domingo",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 71.57, "per_km": 41.9, "per_min_wait": 10.6393, "minimum": 71.57, "included_km": 0.25},
+        {"name": "Noche o domingo", "from": "22:00", "to": "06:00", "flagfall": 85.88, "per_km": 50.28, "per_min_wait": 12.7672, "minimum": 85.88, "included_km": 0.25}
+      ]
+    },
+    {
+      "id": "rivera",
+      "city": "Rivera",
+      "country": "Uruguay",
+      "cc": "UY",
+      "lat": -30.9053,
+      "lng": -55.5508,
+      "radius_km": 12,
+      "symbol": "$",
+      "decimals": 2,
+      "tz": "America/Montevideo",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Resolución 111/026, Ministerio de Economía y Finanzas (julio de 2026)", "url": "https://impo.com.uy/bases/resoluciones/111-2026"},
+      "note": "Es la tarifa de los departamentos sin una propia. La bajada de bandera incluye los primeros 250 metros. De noche, domingos y feriados el recargo máximo es del 20 %, y es el que usamos.",
+      "sunday_as": "Noche o domingo",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 71.57, "per_km": 41.9, "per_min_wait": 10.6393, "minimum": 71.57, "included_km": 0.25},
+        {"name": "Noche o domingo", "from": "22:00", "to": "06:00", "flagfall": 85.88, "per_km": 50.28, "per_min_wait": 12.7672, "minimum": 85.88, "included_km": 0.25}
+      ]
+    },
+    {
+      "id": "tacuarembo",
+      "city": "Tacuarembó",
+      "country": "Uruguay",
+      "cc": "UY",
+      "lat": -31.7169,
+      "lng": -55.9811,
+      "radius_km": 12,
+      "symbol": "$",
+      "decimals": 2,
+      "tz": "America/Montevideo",
+      "status": "confirmada",
+      "checked": "2026-12-31",
+      "source": {"name": "Resolución 111/026, Ministerio de Economía y Finanzas (julio de 2026)", "url": "https://impo.com.uy/bases/resoluciones/111-2026"},
+      "note": "Departamento de Tacuarembó. La bajada de bandera incluye los primeros 700 metros. De noche, domingos y feriados el recargo máximo es del 20 %, y es el que usamos.",
+      "sunday_as": "Noche o domingo",
+      "rates": [
+        {"name": "Día", "from": "06:00", "to": "22:00", "flagfall": 85.47, "per_km": 68.2857, "per_min_wait": 10.9695, "minimum": 85.47, "included_km": 0.7},
+        {"name": "Noche o domingo", "from": "22:00", "to": "06:00", "flagfall": 102.56, "per_km": 81.9429, "per_min_wait": 13.1634, "minimum": 102.56, "included_km": 0.7}
       ]
     }
   ]
