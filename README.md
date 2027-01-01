@@ -38,6 +38,10 @@ passengers use two dedicated mobile apps that sync to *that company's* server.
 A phone pairs to a company's server by scanning a **QR code** — no app-store account linking, no
 central cloud. Each install is an island.
 
+**Passenger app for Android (in Spanish):**
+[download `taximeter-pasajero.apk`](https://github.com/mnavas/taximeter/releases/download/pasajero-v1.1.1/taximeter-pasajero.apk).
+Passengers scan your company's code once; it needs server 0.3.0 or newer.
+
 ---
 
 ## What the company gets
