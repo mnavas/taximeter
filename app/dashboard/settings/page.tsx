@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { updateCompany } from "@/lib/actions";
 import { Icon, TaxiMark, type IconName } from "@/components/brand";
 import { PrintButton, SubmitButton } from "@/components/forms";
+import { APPS_URL } from "@/lib/apps";
 import type { Company } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +51,8 @@ export default async function SettingsPage() {
     `${APP_URL.replace(/\/+$/, "")}/rider`,
     { width: 520, margin: 1, color: { dark: "#121419", light: "#ffffff" } }
   );
+
+  const appsQr = await QRCode.toDataURL(APPS_URL, { width: 264, margin: 2 });
 
   return (
     <section>
@@ -126,6 +129,31 @@ export default async function SettingsPage() {
           <SubmitButton icon="check" done="Ajustes guardados">Guardar ajustes</SubmitButton>
         </div>
       </form>
+
+      {/* The phone apps: one page to download both, always the newest version */}
+      <div id="apps" className="tm-card tm-card-pad tm-in tm-in-2" style={{ marginTop: 18 }}>
+        <div style={{ display: "flex", gap: 22, flexWrap: "wrap", alignItems: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={appsQr} alt="QR para descargar las apps" width={132} height={132} style={{ display: "block", borderRadius: 10, border: "1px solid var(--border)" }} />
+          <div style={{ flex: "1 1 300px", display: "grid", gap: 14 }}>
+            <div>
+              <h2 className="tm-h2" style={{ margin: 0 }}>Apps para el teléfono</h2>
+              <p className="tm-muted" style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5 }}>Escanea este código con el teléfono, o abre la página. Son gratis y para Android; no están en Google Play.</p>
+            </div>
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+              <div style={{ flex: "1 1 240px" }}>
+                <div style={{ fontWeight: 700, fontSize: 15 }}>Taximeter Conductor</div>
+                <div className="tm-muted" style={{ fontSize: 13.5, lineHeight: 1.5, marginTop: 2 }}>Mide las carreras y recibe los pedidos. Después, vincula el teléfono en Conductores.</div>
+              </div>
+              <div style={{ flex: "1 1 240px" }}>
+                <div style={{ fontWeight: 700, fontSize: 15 }}>Taximeter Pasajero</div>
+                <div className="tm-muted" style={{ fontSize: 13.5, lineHeight: 1.5, marginTop: 2 }}>Para pedir un taxi. El pasajero la conecta con tu QR de abajo.</div>
+              </div>
+            </div>
+            <div><a className="tm-btn-ghost" href={APPS_URL} target="_blank" rel="noreferrer">Descargar las apps</a></div>
+          </div>
+        </div>
+      </div>
 
       {/* Rider QR poster */}
       <div className="tm-card tm-in tm-in-2" style={{ marginTop: 18, overflow: "hidden" }}>

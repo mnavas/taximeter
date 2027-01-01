@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **The phone apps can be downloaded from inside Taximeter:** the page riders open from your poster's QR,
-  and a line beside the driver's pairing code.
+  and a line beside the driver's pairing code. **Ajustes** has a card with both apps and a QR to scan.
 
 ## Public pages — 2026-12-31
 
