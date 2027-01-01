@@ -651,6 +651,7 @@ def _apply_migrations():
 
 
 def cmd_update():
+    _check_installed()
     print(f"\n{bold('Taximeter — Update')}\n")
     step(1, "Saving a copy of your data, then pulling the latest version…")
     try:
