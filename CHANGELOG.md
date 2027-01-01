@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **The phone apps can be downloaded from inside Taximeter:** the page riders open from your poster's QR,
+  and a line beside the driver's pairing code.
+
 ## Public pages — 2026-12-31
 
 - **Fares of 18 more cities** in Argentina, Chile, Mexico and Uruguay (24 in all), each with its source. Cities are grouped by country.

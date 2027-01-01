@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { generateDriverPairing, type PairingResult } from "@/lib/actions";
 import { Icon } from "@/components/brand";
 import { PrintButton } from "@/components/forms";
+import { APPS_URL } from "@/lib/apps";
 
 interface Opt { id: string; label: string }
 
@@ -101,7 +102,7 @@ export default function PairingTool({ drivers, taxis }: { drivers: Opt[]; taxis:
               maneja <span className="mono" style={{ color: "var(--street-ink)" }}>{taxiName}</span>
             </div>
             <ol style={{ margin: "16px 0 0", paddingLeft: 18, color: "var(--street-ink)", fontSize: 14, lineHeight: 1.7 }}>
-              <li>Abre <strong>Taximeter Conductor</strong> en el teléfono</li>
+              <li>Abre <strong>Taximeter Conductor</strong> en el teléfono. ¿No la tiene? Descárgala en <a href={APPS_URL} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>mnavas.github.io/taximeter</a>, en “Apps”</li>
               <li>Se abre la cámara: <em>“Escanea el QR de tu central”</em></li>
               <li>Apunta a este código y listo</li>
             </ol>

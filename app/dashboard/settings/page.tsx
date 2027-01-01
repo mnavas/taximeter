@@ -134,7 +134,7 @@ export default async function SettingsPage() {
           <div style={{ flex: 1, minWidth: 240 }}>
             <h2 className="tm-h2">Tu QR para pasajeros</h2>
             <p className="tm-muted" style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5 }}>
-              Imprímelo para tus taxis, paradas y vitrinas. El pasajero lo escanea con la app Taximeter para pedir un taxi, o con la cámara para ver tu teléfono.
+              Imprímelo para tus taxis, paradas y vitrinas. El pasajero lo escanea con la app Taximeter para pedir un taxi, o con la cámara para descargar la app y ver tu teléfono.
             </p>
           </div>
           <PrintButton label="Imprimir afiche" />

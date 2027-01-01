@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TaxiMark } from "@/components/brand";
+import { APPS_URL } from "@/lib/apps";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pide un taxi", robots: { index: false } };
@@ -28,11 +29,11 @@ export default async function RiderPage() {
 
         <ol style={{ listStyle: "none", padding: 0, margin: "24px 0 0", display: "grid", gap: 14 }}>
           {[
-            ["Abre la app Taximeter", "Si aún no la tienes, pídela a la empresa."],
+            ["Abre la app Taximeter", <>¿Aún no la tienes? <a key="app" href={APPS_URL} target="_blank" rel="noreferrer" style={{ color: "var(--accent)", fontWeight: 700, display: "inline-block", padding: "6px 0" }}>Descárgala para Android</a></>],
             ["Toca “Escanear el código” y apunta a este mismo QR", `La app queda conectada con ${name}.`],
             ["Pide tu taxi", "Verás cuántos hay cerca, quién te recoge y en cuántos minutos llega."],
           ].map(([t, s], i) => (
-            <li key={t} style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+            <li key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
               <span style={{ flex: "0 0 32px", height: 32, borderRadius: 999, background: "var(--accent)", color: "var(--accent-ink)", display: "grid", placeItems: "center", fontWeight: 800 }}>{i + 1}</span>
               <span>
                 <span style={{ display: "block", fontWeight: 700, fontSize: 16, color: "#fff" }}>{t}</span>
