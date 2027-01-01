@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measure a taxi ride with GPS</title><meta name="description" content="Measure the distance and waiting of your ride and compare the charge with your city&#39;s fare. Your location never leaves the phone."><link rel="canonical" href="https://mnavas.github.io/taximeter/en/medidor.html">
+<link rel="alternate" hreflang="es" href="https://mnavas.github.io/taximeter/medidor.html"><link rel="alternate" hreflang="en" href="https://mnavas.github.io/taximeter/en/medidor.html">
+<meta property="og:title" content="Measure a taxi ride with GPS"><meta property="og:description" content="Measure the distance and waiting of your ride and compare the charge with your city&#39;s fare. Your location never leaves the phone."><meta property="og:image" content="https://mnavas.github.io/taximeter/assets/icon-512.png">
+<meta name="theme-color" content="#121419"><link rel="icon" href="../assets/icon.svg"><link rel="apple-touch-icon" href="../assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="../assets/site.css"></head>
+<body><div class="stage app"><div class="wrap" style="width:100%"><nav aria-label="Main"><a class="brand" href="index.html"><img src="../assets/icon.svg" width="32" height="32" alt="">Taximeter</a>
+<a href="medidor.html">Measure a ride</a><a href="tarifas/index.html">Fares</a><a href="empresas.html">Companies</a><a href="index.html#apps">Apps</a><a href="https://mnavas.github.io/">Developer</a><a class="lang" lang="es" hreflang="es" href="../medidor.html">Español</a></nav></div><main><p id="msg" class="note" role="status" hidden></p>
+<div id="setup" class="stack" hidden><h1>Measure a ride</h1><div class="meter"><label for="city">Fare</label><select id="city"></select>
+<button class="link" id="find">Find my city with GPS</button><p class="muted" id="info"></p>
+<div id="own" hidden><label for="o-flag">Starting fare</label><input type="text" inputmode="decimal" id="o-flag" placeholder="0.50"><label for="o-km">Each kilometre</label><input type="text" inputmode="decimal" id="o-km" placeholder="0.35"><label for="o-min">Each minute of waiting</label><input type="text" inputmode="decimal" id="o-min" placeholder="0.08"><label for="o-minf">Minimum fare</label><input type="text" inputmode="decimal" id="o-minf" placeholder="1.50"></div></div>
+<button class="btn wide" id="start">Start</button><p class="muted">Keep the screen on during the ride. Your location never leaves this phone.</p>
+<div id="log" hidden><h2 style="font-size:20px;margin-top:28px">Your rides on this phone</h2><ul class="lines" id="log-list"></ul><button class="link" id="clear">Delete all</button></div></div>
+<div id="running" hidden><p class="muted" style="margin-top:14px" id="r-city"></p><div class="digits" id="r-total">—</div><p class="muted" id="gps" role="status"></p>
+<div class="stats"><div><b id="r-km">0.00</b><span>km</span></div><div><b id="r-wait">0:00</b><span>waiting</span></div><div><b id="r-time">0:00</b><span>time</span></div></div>
+<p class="note" id="awake" hidden>This phone doesn't allow keeping the screen on. Touch it now and then: if it turns off, measuring stops.</p><button class="btn wide" id="stop">End ride</button>
+<p class="muted" style="margin-top:14px">This is a reference. What counts is the authorised meter.</p></div>
+<div id="done" hidden><p class="muted" style="margin-top:14px">Reference for the ride</p><div class="digits" id="d-total">—</div><p class="muted" id="d-sub"></p><ul class="lines" id="d-lines"></ul><p class="note" id="d-lost" hidden></p>
+<div id="d-check" class="field" style="margin-top:22px"><label for="charged">How much were you charged?</label><input type="text" inputmode="decimal" id="charged" placeholder="Type the amount"></div>
+<div id="verdict" class="verdict" role="status" hidden><b></b><span></span></div><div class="stack" style="margin-top:18px"><button class="btn wide" id="share">Share</button><button class="btn line wide" id="again">Measure another ride</button></div></div>
+<noscript><p class="note">Measuring a ride needs JavaScript.</p></noscript></main></div>
+<script type="module" src="../assets/medidor.js"></script></body></html>

@@ -14,13 +14,13 @@ passengers use two dedicated mobile apps that sync to *that company's* server.
 > cost. The project is funded by **paid setup/hosting help** and the **companion driver & passenger
 > apps** (free to use; their source is commercial). No commissions, ever.
 
-![Live map](docs/screenshots/map.png)
+![Live map](docs/screenshots/en/map.png)
 
 | | |
 |---|---|
-| ![Overview](docs/screenshots/overview.png) | ![Fares with a live meter preview](docs/screenshots/fares.png) |
+| ![Overview](docs/screenshots/en/overview.png) | ![Fares with a live meter preview](docs/screenshots/fares.png) |
 | **Overview**: who's on duty, free, on a trip, and today's takings | **Fares**: every amount, with a meter that prices a sample ride as you type |
-| ![Reports](docs/screenshots/reports.png) | ![Taxis](docs/screenshots/fleet.png) |
+| ![Reports](docs/screenshots/en/reports.png) | ![Taxis](docs/screenshots/fleet.png) |
 | **Reports**: what each driver and taxi took, for any dates | **Taxis**: the fleet and what each serves |
 | ![Linking a driver's phone](docs/screenshots/pairing.png) | ![Sign-in](docs/screenshots/login.png) |
 | **Link a phone**: pick driver and taxi, the driver scans once | **Sign-in** |
@@ -38,11 +38,11 @@ passengers use two dedicated mobile apps that sync to *that company's* server.
 A phone pairs to a company's server by scanning a **QR code** — no app-store account linking, no
 central cloud. Each install is an island.
 
-**Android apps (in Spanish):**
+**Android apps (Spanish and English):**
 
-- Drivers: [download `taximeter-conductor.apk`](https://github.com/mnavas/taximeter/releases/download/conductor-v2.1.1/taximeter-conductor.apk).
+- Drivers: [download `taximeter-conductor.apk`](https://github.com/mnavas/taximeter/releases/download/conductor-v2.2.0/taximeter-conductor.apk).
   Works with a company, or alone with the published fares of 24 cities.
-- Passengers: [download `taximeter-pasajero.apk`](https://github.com/mnavas/taximeter/releases/download/pasajero-v1.1.1/taximeter-pasajero.apk).
+- Passengers: [download `taximeter-pasajero.apk`](https://github.com/mnavas/taximeter/releases/download/pasajero-v1.2.0/taximeter-pasajero.apk).
   They scan your company's code once.
 
 With a company, both need server 0.3.0 or newer.
@@ -109,7 +109,7 @@ with QR phone linking, fares, settings with a printable rider QR), dispatch (rid
 with ETA → rider's code check) and the **meter**: the driver app prices each ride with your tiers,
 the server recalculates and saves it with its route, and the rider gets a receipt. Riders without
 the app scan the same QR and get your phone number. **Reports** add up takings, trips and
-kilometres per driver, taxi and tier for any dates, with a CSV file. The dashboard is in Spanish. See
+kilometres per driver, taxi and tier for any dates, with a CSV file. The dashboard is in Spanish and English. See
 [CHANGELOG.md](CHANGELOG.md).
 
 Start it with `./taximeter start`: it prints a link for this computer and one for phones and other

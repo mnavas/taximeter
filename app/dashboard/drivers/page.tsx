@@ -1,3 +1,5 @@
+import { officeTx } from "@/lib/lang";
+import type { Tx } from "@/lib/i18n";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createDriver, toggleDriverStatus } from "@/lib/actions";
 import PairingTool from "@/components/dashboard/PairingTool";
@@ -7,17 +9,18 @@ import type { Driver, Taxi } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-function ago(iso: string | null) {
+function ago(tx: Tx, iso: string | null) {
   if (!iso) return null;
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (m < 2) return "ahora mismo";
-  if (m < 60) return `hace ${m} min`;
+  if (m < 2) return tx("ahora mismo", "just now");
+  if (m < 60) return tx(`hace ${m} min`, `${m} min ago`);
   const h = Math.round(m / 60);
-  if (h < 48) return `hace ${h} h`;
-  return `hace ${Math.round(h / 24)} días`;
+  if (h < 48) return tx(`hace ${h} h`, `${h} h ago`);
+  return tx(`hace ${Math.round(h / 24)} días`, `${Math.round(h / 24)} days ago`);
 }
 
 export default async function DriversPage() {
+  const tx = await officeTx();
   const supa = createAdminClient();
   const [{ data: drivers }, { data: taxis }, { data: devices }] = await Promise.all([
     supa.from("driver").select("*").order("name"),
@@ -39,40 +42,40 @@ export default async function DriversPage() {
     <section>
       <div className="tm-page-head tm-in">
         <div>
-          <h1 className="tm-h1">Conductores</h1>
+          <h1 className="tm-h1">{tx("Conductores", "Drivers")}</h1>
           <p>
             {list.length === 0
-              ? "Agrega a tus conductores y vincula el teléfono de cada uno con un código QR."
-              : `${list.length} conductor${list.length === 1 ? "" : "es"}, ${phoneOf.size} con teléfono vinculado.`}
+              ? tx("Agrega a tus conductores y vincula el teléfono de cada uno con un código QR.", "Add your drivers and link each one's phone with a QR code.")
+              : tx(`${list.length} conductor${list.length === 1 ? "" : tx("es", "s")}, ${phoneOf.size} con teléfono vinculado.`, `${list.length} driver${list.length === 1 ? "" : tx("es", "s")}, ${phoneOf.size} with a linked phone.`)}
           </p>
         </div>
-        <a href="#pair" className="tm-btn-ghost"><Icon name="qr" size={16} /> Vincular un teléfono</a>
+        <a href="#pair" className="tm-btn-ghost"><Icon name="qr" size={16} />{tx(" Vincular un teléfono", " Link a phone")}</a>
       </div>
 
       <details className="tm-add tm-in tm-in-1" open={list.length === 0} style={{ marginBottom: 16 }}>
         <summary>
-          <span className="tm-btn"><Icon name="plus" size={17} /> Agregar conductor</span>
+          <span className="tm-btn"><Icon name="plus" size={17} />{tx(" Agregar conductor", " Add driver")}</span>
         </summary>
         <div className="tm-add-body tm-card tm-card-pad" style={{ marginTop: 12 }}>
           <form action={createDriver} style={{ display: "grid", gap: 16 }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 12 }}>
-              <label className="tm-field"><span>Nombre completo *</span><input className="tm-input" name="name" placeholder="Carla Mendoza" required /></label>
-              <label className="tm-field"><span>Licencia</span><input className="tm-input mono" name="licence_no" placeholder="G-482211" /></label>
-              <label className="tm-field"><span>Teléfono</span><input className="tm-input" name="phone" type="tel" placeholder="0991 234 567" /></label>
+              <label className="tm-field"><span>{tx("Nombre completo *", "Full name *")}</span><input className="tm-input" name="name" placeholder="Carla Mendoza" required /></label>
+              <label className="tm-field"><span>{tx("Licencia", "Licence")}</span><input className="tm-input mono" name="licence_no" placeholder="G-482211" /></label>
+              <label className="tm-field"><span>{tx("Teléfono", "Phone")}</span><input className="tm-input" name="phone" type="tel" placeholder="0991 234 567" /></label>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 12 }}>
               <label className="tm-field">
-                <span>Cuenta para cobros <small>(opcional)</small></span>
-                <input className="tm-input" name="payment_account_label" placeholder="Banco Pichincha · 2200…" />
-                <small>La ven los pasajeros que pagan con QR, cuando el pago va a cada conductor.</small>
+                <span>{tx("Cuenta para cobros ", "Account for payments ")}<small>{tx("(opcional)", "(optional)")}</small></span>
+                <input className="tm-input" name="payment_account_label" placeholder={tx("Banco Pichincha · 2200…", "First Bank · 2200…")} />
+                <small>{tx("La ven los pasajeros que pagan con QR, cuando el pago va a cada conductor.", "Passengers who pay by QR see it, when payment goes to each driver.")}</small>
               </label>
               <label className="tm-field">
-                <span>Foto <small>(opcional)</small></span>
+                <span>{tx("Foto ", "Photo ")}<small>{tx("(opcional)", "(optional)")}</small></span>
                 <input className="tm-input" name="photo" type="file" accept="image/*" />
-                <small>Los pasajeros la ven cuando su taxi va en camino.</small>
+                <small>{tx("Los pasajeros la ven cuando su taxi va en camino.", "Passengers see it when their taxi is on its way.")}</small>
               </label>
             </div>
-            <div><SubmitButton icon="plus" pending="Agregando…" done="Conductor agregado">Agregar conductor</SubmitButton></div>
+            <div><SubmitButton icon="plus" pending={tx("Agregando…", "Adding…")} done={tx("Conductor agregado", "Driver added")}>{tx("Agregar conductor", "Add driver")}</SubmitButton></div>
           </form>
         </div>
       </details>
@@ -95,7 +98,7 @@ export default async function DriversPage() {
                       {[d.licence_no && <span key="l" className="mono">{d.licence_no}</span>, d.phone].filter(Boolean).map((x, i) => (
                         <span key={i}>{i > 0 && " · "}{x}</span>
                       ))}
-                      {!d.licence_no && !d.phone && "Sin licencia ni teléfono registrados"}
+                      {!d.licence_no && !d.phone && tx("Sin licencia ni teléfono registrados", "No licence or phone on record")}
                     </div>
                   </div>
                   <div style={{ fontSize: 13 }}>
@@ -104,26 +107,26 @@ export default async function DriversPage() {
                         <span className="tm-tile go" style={{ width: 30, height: 30, borderRadius: 9 }}><Icon name="phone" size={15} /></span>
                         <span>
                           <span style={{ display: "block", fontWeight: 600 }}>
-                            Teléfono vinculado{plate(phone.taxi_id) ? <> · <span className="mono">{plate(phone.taxi_id)}</span></> : null}
+                            {tx("Teléfono vinculado", "Phone linked")}{plate(phone.taxi_id) ? <> · <span className="mono">{plate(phone.taxi_id)}</span></> : null}
                           </span>
-                          <span className="tm-muted" style={{ fontSize: 12 }}>Visto {ago(phone.last_seen_at ?? phone.paired_at)}</span>
+                          <span className="tm-muted" style={{ fontSize: 12 }}>{tx("Visto ", "Seen ")}{ago(tx, phone.last_seen_at ?? phone.paired_at)}</span>
                         </span>
                       </span>
                     ) : (
                       <span className="tm-muted" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                         <span className="tm-tile" style={{ width: 30, height: 30, borderRadius: 9, background: "#efece5" }}><Icon name="phone" size={15} /></span>
-                        Sin teléfono
+                        {tx("Sin teléfono", "No phone")}
                       </span>
                     )}
                   </div>
-                  {d.status === "active" ? <span className="tm-chip go">Activo</span> : <span className="tm-chip stop">Suspendido</span>}
+                  {d.status === "active" ? <span className="tm-chip go">{tx("Activo", "Active")}</span> : <span className="tm-chip stop">{tx("Suspendido", "Suspended")}</span>}
                   <form action={toggleDriverStatus}>
                     <input type="hidden" name="id" value={d.id} />
                     <input type="hidden" name="status" value={d.status} />
                     {d.status === "active" ? (
-                      <SubmitButton ghost className="danger" icon="pause" pending="…" done="">Suspender</SubmitButton>
+                      <SubmitButton ghost className="danger" icon="pause" pending="…" done="">{tx("Suspender", "Suspend")}</SubmitButton>
                     ) : (
-                      <SubmitButton ghost className="good" icon="play" pending="…" done="">Reactivar</SubmitButton>
+                      <SubmitButton ghost className="good" icon="play" pending="…" done="">{tx("Reactivar", "Reactivate")}</SubmitButton>
                     )}
                   </form>
                 </div>
@@ -137,9 +140,9 @@ export default async function DriversPage() {
         <div className="tm-card-pad" style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
           <span className="tm-tile ink"><Icon name="qr" size={20} /></span>
           <div>
-            <h2 className="tm-h2">Vincular el teléfono de un conductor</h2>
+            <h2 className="tm-h2">{tx("Vincular el teléfono de un conductor", "Link a driver's phone")}</h2>
             <p className="tm-muted" style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5 }}>
-              Elige quién maneja qué taxi y pídele que escanee el código en la app <strong>Taximeter Conductor</strong>. El código sirve una sola vez y vence en unos minutos.
+              {tx("Elige quién maneja qué taxi y pídele que escanee el código en la app ", "Choose who drives which taxi and ask them to scan the code in the app ")}<strong>Taximeter Conductor</strong>{tx(". El código sirve una sola vez y vence en unos minutos.", ". The code works once and expires in a few minutes.")}
             </p>
           </div>
         </div>

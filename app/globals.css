@@ -682,3 +682,8 @@ details.tm-add[open] > .tm-add-body { animation: tm-rise 0.22s ease both; }
   .tm-stats .tm-card-pad { padding: 14px; }
   .tm-stats .tm-meter { font-size: 26px !important; }
 }
+
+/* Language button: the other language, in its own name */
+.tm-lang { background: none; border: 1px solid var(--border, #d9dce6); border-radius: 999px; padding: 7px 13px; min-height: 36px; font: inherit; font-size: 13px; font-weight: 600; color: inherit; cursor: pointer; justify-self: center; }
+.tm-lang.on-dark { border-color: var(--asphalt-line); color: var(--street-muted); }
+.tm-side .tm-lang { padding: 4px 9px; min-height: 30px; font-size: 12px; }

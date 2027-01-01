@@ -47,6 +47,10 @@ with sync_playwright() as pw:
     p.select_option("#city", "+"); p.click("#start"); assert "cuatro valores" in p.inner_text("#msg")
     for i, v in {"o-flag": "0,50", "o-km": "0.35", "o-min": "0.08", "o-minf": "1.5"}.items(): p.fill("#" + i, v)
     p.click("#start"); p.wait_for_selector("#running:not([hidden])"); assert p.inner_text("#r-total") == "$1.50"; p.click("#stop")
+    # The English copy: same sums, its own words, and a link back
+    p.goto(W + "/en/index.html"); p.wait_for_function("document.querySelector('#c-total').textContent.includes('$')"); p.select_option("#c-rate", "Día"); assert p.inner_text("#c-total") == "$2.24"
+    assert "Starting fare" in p.inner_text("#c-lines") and "Day (" in p.inner_text("#c-rate"); shot("home_en", True)
+    p.click("a.lang"); p.wait_for_url("**/index.html"); assert p.evaluate("document.documentElement.lang") == "es"
     # Without signal the page still opens
     p.evaluate("navigator.serviceWorker.ready.then(()=>1)"); time.sleep(1); ctx.set_offline(True)
     p.goto(W + "/medidor.html?ciudad=cali"); p.wait_for_selector("#start"); assert p.input_value("#city") == "cali"; ctx.set_offline(False)

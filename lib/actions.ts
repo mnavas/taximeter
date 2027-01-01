@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { LANG_COOKIE, isLang } from "@/lib/i18n";
 import crypto from "crypto";
 import QRCode from "qrcode";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -206,6 +208,7 @@ export async function updateCompany(fd: FormData) {
     .update({
       name: s(fd, "name") ?? "My Taxi Company",
       contact: s(fd, "contact"),
+      language: isLang(s(fd, "language")) ? s(fd, "language") : "es",
       availability_radius_m: n(fd, "availability_radius_m") ?? 3000,
       request_timeout_s: n(fd, "request_timeout_s") ?? 60,
       wait_time_billing: fd.get("wait_time_billing") === "on",
@@ -214,5 +217,7 @@ export async function updateCompany(fd: FormData) {
       require_passenger_accounts: fd.get("require_passenger_accounts") === "on",
     })
     .eq("only_one", true);
-  revalidatePath("/dashboard/settings");
+  // Whoever saves it reads it: their own earlier choice in this browser gives way
+  (await cookies()).delete(LANG_COOKIE);
+  revalidatePath("/dashboard", "layout");
 }

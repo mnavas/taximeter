@@ -101,7 +101,7 @@ If it isn't right, see [admin.md → Troubleshooting](admin.md#troubleshooting).
 
 ## Step 3 — Configure your company
 
-Go to **Ajustes** (Settings) in the dashboard, which is in Spanish. Everything here is yours to control:
+Go to **Settings** (**Ajustes** in Spanish) in the dashboard. **Language** is there too. Everything here is yours to control:
 
 | Setting | What it does |
 |---|---|

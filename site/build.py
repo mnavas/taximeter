@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Builds the public pages from tarifas/tarifas.json. Run after changing a fare: python3 site/build.py"""
+"""Builds the public pages, in Spanish and in English (en/), from tarifas/tarifas.json.
+Run after changing a fare or a text: python3 site/build.py. The English of each text is in site/english.py."""
 import datetime
 import html
 import json
+import re
 from pathlib import Path
+
+import english
+import translate
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://mnavas.github.io/taximeter/"
@@ -15,6 +20,23 @@ COUNTRIES = list(dict.fromkeys(c["country"] for c in CITIES))
 MAIL = "mailto:warionv@gmail.com?subject="
 FIX = "https://github.com/mnavas/taximeter/issues/new?title=Tarifa%20de%20"
 e = html.escape
+# What the pages take from the fare file: names stay, notes have their own translation there.
+NOTES = {n["note"]: n["note_en"] for c in DATA["cities"] for n in (c, c.get("next") or {}) if "note" in n}
+PLACES = {x: english.place(x) for c in CITIES for x in (c["city"], c["country"], f'{c["city"]}, {c["country"]}')}
+SOURCES = {c[k]["name"] for c in CITIES for k in ("source", "source2") if k in c}
+
+
+def in_english(path, out):
+    """The same page under en/: files shared by both languages are one folder up, links between pages don't change."""
+    out, missing = translate.english(out, {**english.PAIRS, **NOTES, **PLACES}, english.RULES, english.KEEP | SOURCES)
+    if missing:
+        raise SystemExit(f"{path}: no English in site/english.py for:\n  " + "\n  ".join(missing))
+    out = re.sub(r'((?:src|href)=")((?:\.\./)?)(assets/|docs/screenshots/)', r"\1../\2\3", out).replace("docs/screenshots/", "docs/screenshots/en/")
+    out = out.replace('href="tarifas.json"', 'href="../../tarifas/tarifas.json"').replace(f'rel="canonical" href="{BASE}', f'rel="canonical" href="{BASE}en/')
+    up = "../" * path.count("/")
+    out = re.sub(r'<a class="lang"[^>]*>English</a>', f'<a class="lang" lang="es" hreflang="es" href="{up}../{path}">Español</a>', out)
+    (ROOT / "en" / path).parent.mkdir(parents=True, exist_ok=True)
+    (ROOT / "en" / path).write_text(out)
 
 
 def money(n, c):
@@ -25,18 +47,20 @@ def money(n, c):
 
 def page(path, title, desc, body, stage="", up="", app=False, extra=""):
     nav = f'''<nav aria-label="Principal"><a class="brand" href="{up}index.html"><img src="{up}assets/icon.svg" width="32" height="32" alt="">Taxímetro</a>
-<a href="{up}medidor.html">Medir un viaje</a><a href="{up}tarifas/index.html">Tarifas</a><a href="{up}empresas.html">Cooperativas</a><a href="{up}index.html#apps">Apps</a><a href="https://mnavas.github.io/">Developer</a></nav>'''
+<a href="{up}medidor.html">Medir un viaje</a><a href="{up}tarifas/index.html">Tarifas</a><a href="{up}empresas.html">Cooperativas</a><a href="{up}index.html#apps">Apps</a><a href="https://mnavas.github.io/">Developer</a><a class="lang" lang="en" hreflang="en" href="{up}en/{path}">English</a></nav>'''
     foot = f'''<footer><div class="wrap"><p>Los valores son una referencia. El único cobro válido es el del taxímetro autorizado del taxi o la tarifa oficial de tu ciudad.</p>
 <p><a href="{up}tarifas/index.html">Tarifas y fuentes</a> · <a href="https://github.com/mnavas/taximeter">Código abierto (MIT)</a> · <a href="{up}privacidad.html">Privacidad de la app</a> · <a href="{MAIL}Tax%C3%ADmetro">Escríbeme</a></p></div></footer>'''
     out = f'''<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{BASE}{path.replace('index.html', '')}">
+<link rel="alternate" hreflang="es" href="{BASE}{path.replace('index.html', '')}"><link rel="alternate" hreflang="en" href="{BASE}en/{path.replace('index.html', '')}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{BASE}assets/icon-512.png">
 <meta name="theme-color" content="#121419"><link rel="icon" href="{up}assets/icon.svg"><link rel="apple-touch-icon" href="{up}assets/icon-192.png"><link rel="manifest" href="{up}manifest.webmanifest"><link rel="stylesheet" href="{up}assets/site.css"></head>
 <body>{f'<div class="stage app"><div class="wrap" style="width:100%">{nav}</div>{body}</div>' if app else f'<header class="stage"><div class="wrap">{nav}{stage}</div></header><div class="checker"></div>{body}{foot}'}
 {extra}</body></html>
 '''
     (ROOT / path).write_text(out)
+    in_english(path, out)
 
 
 def calc(up, city=""):
@@ -71,9 +95,9 @@ page("index.html", "¿Cuánto cuesta el taxi? Tarifas y taxímetro para comproba
 <div class="card"><h3>3. Compara</h3><p>Escribe lo que te cobraron. Si hay diferencia, pregunta primero: puede ser un recargo o un precio acordado.</p></div></div>
 <p style="margin-top:22px"><strong>Tu ubicación no sale del teléfono.</strong> No hay cuentas, anuncios ni registro de viajes.</p><p style="margin-top:18px"><a class="btn dark" href="medidor.html">Medir un viaje</a></p></div></section>
 <section id="apps"><div class="wrap"><h2>Apps para Android</h2><div class="grid two" style="margin-top:22px">
-<div class="card"><h3>Para conductores</h3><p>Mide cada carrera con la tarifa de tu ciudad, anota tus gastos y tus kilómetros, y te dice cuánto te queda al final del mes. Funciona sin internet y sin pertenecer a ninguna central. No reemplaza al taxímetro homologado; lo acompaña.</p><p style="margin-top:16px"><a class="btn" href="https://github.com/mnavas/taximeter/releases/download/conductor-v2.1.1/taximeter-conductor.apk">Descargar app de conductores</a></p></div>
-<div class="card"><h3>Para pasajeros</h3><p>Pide un taxi a tu cooperativa y recibe la placa, el nombre y un código para subir al taxi correcto. Solo sirve si tu cooperativa usa este sistema: escaneas su QR. Para medir un viaje no la necesitas.</p><p style="margin-top:16px"><a class="btn" href="https://github.com/mnavas/taximeter/releases/download/pasajero-v1.1.1/taximeter-pasajero.apk">Descargar app de pasajeros</a></p></div></div>
-<p style="margin-top:18px;font-size:15px">Gratis. Abre el archivo en tu teléfono y, si Android lo pide, permite instalar apps desde tu navegador. Android 7 o más nuevo. No están en Google Play ni para iPhone.</p></div></section>
+<div class="card"><h3>Para conductores</h3><p>Mide cada carrera con la tarifa de tu ciudad, anota tus gastos y tus kilómetros, y te dice cuánto te queda al final del mes. Funciona sin internet y sin pertenecer a ninguna central. No reemplaza al taxímetro homologado; lo acompaña.</p><p style="margin-top:16px"><a class="btn" href="https://github.com/mnavas/taximeter/releases/download/conductor-v2.2.0/taximeter-conductor.apk">Descargar app de conductores</a></p></div>
+<div class="card"><h3>Para pasajeros</h3><p>Pide un taxi a tu cooperativa y recibe la placa, el nombre y un código para subir al taxi correcto. Solo sirve si tu cooperativa usa este sistema: escaneas su QR. Para medir un viaje no la necesitas.</p><p style="margin-top:16px"><a class="btn" href="https://github.com/mnavas/taximeter/releases/download/pasajero-v1.2.0/taximeter-pasajero.apk">Descargar app de pasajeros</a></p></div></div>
+<p style="margin-top:18px;font-size:15px">En español e inglés, gratis. Abre el archivo en tu teléfono y, si Android lo pide, permite instalar apps desde tu navegador. Android 7 o más nuevo. No están en Google Play ni para iPhone.</p></div></section>
 <section class="stage"><div class="wrap"><h2>Para cooperativas y empresas</h2><p style="color:#C5C9D3">Un panel propio con mapa en vivo, pedidos, carreras y reportes por conductor. Sin comisión por carrera.</p><p style="margin-top:18px"><a class="btn" href="empresas.html">Ver el sistema para cooperativas</a></p></div></section>''',
      f'''<div class="hero"><div><h1>¿Cuánto debería <em>costar</em> tu taxi?</h1><p>Calcula el viaje con la tarifa de tu ciudad, o mídelo con el GPS de tu teléfono y compara lo que te cobran.</p><div class="row"><a class="btn" href="medidor.html">Medir un viaje</a><a class="btn line" href="tarifas/index.html">Ver tarifas</a></div></div>{calc("")}</div>''',
      extra=SCRIPT.format(""))
@@ -108,7 +132,7 @@ page("empresas.html", "Sistema para cooperativas y empresas de taxis, sin comisi
 <div class="card"><h3>4. Queda registrada</h3><p>Efectivo, QR o sin pagar, con distancia, espera y ruta. El dinero va directo al conductor o a la cooperativa: Taximeter no lo toca.</p></div></div></div></section>
 <section><div class="wrap"><h2>Lo que conviene saber antes</h2><div class="grid">
 <div class="card"><h3>No reemplaza al taxímetro homologado</h3><p>En Ecuador ese equipo es obligatorio y su valor es el que se cobra. Este sistema despacha, registra y da una referencia.</p></div>
-<div class="card"><h3>Las apps se descargan aquí</h3><p><a href="https://github.com/mnavas/taximeter/releases/download/conductor-v2.1.1/taximeter-conductor.apk">App de conductores</a> y <a href="https://github.com/mnavas/taximeter/releases/download/pasajero-v1.1.1/taximeter-pasajero.apk">app de pasajeros</a>, para Android. No están en Google Play.</p></div>
+<div class="card"><h3>Las apps se descargan aquí</h3><p><a href="https://github.com/mnavas/taximeter/releases/download/conductor-v2.2.0/taximeter-conductor.apk">App de conductores</a> y <a href="https://github.com/mnavas/taximeter/releases/download/pasajero-v1.2.0/taximeter-pasajero.apk">app de pasajeros</a>, para Android. No están en Google Play.</p></div>
 <div class="card"><h3>Es un proyecto pequeño</h3><p>Lo hace una persona. Busco pocas cooperativas para empezar y acompañarlas bien.</p></div></div></div></section>
 <section style="background:#F3EEE0"><div class="wrap"><h2>Cuánto cuesta</h2><p><strong>El servidor es gratis</strong> y de código abierto (MIT): lo puedes instalar por tu cuenta. Si prefieres que lo instale y lo cuide, escríbeme con el número de taxis y la ciudad. Nunca se cobra comisión por carrera.</p>
 <p class="row" style="margin-top:20px"><a class="btn dark" href="{MAIL}Sistema%20para%20mi%20cooperativa">Pedir una demostración</a><a class="btn line" href="#instalar">Instalarlo por mi cuenta</a></p></div></section>
@@ -183,5 +207,5 @@ page("privacidad.html", "Privacidad de la app Taximeter Conductor", "Qué guarda
      '''<div style="padding:26px 0 44px"><h1 style="font-size:clamp(32px,5vw,48px)">Privacidad de la app del conductor</h1></div>''')
 
 urls = ["", "medidor.html", "empresas.html", "privacidad.html", "tarifas/"] + [f'tarifas/{c["id"]}.html' for c in CITIES]
-(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls) + "</urlset>\n")
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{x}{u}</loc></url>" for x in ("", "en/") for u in urls) + "</urlset>\n")
 print(f"{len(CITIES)} cities")

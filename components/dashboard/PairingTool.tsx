@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/lang";
 import { useEffect, useState } from "react";
 import { generateDriverPairing, type PairingResult } from "@/lib/actions";
 import { Icon } from "@/components/brand";
@@ -26,6 +27,7 @@ function fmt(s: number) {
 }
 
 export default function PairingTool({ drivers, taxis }: { drivers: Opt[]; taxis: Opt[] }) {
+  const tx = useTx();
   const [driverId, setDriverId] = useState(drivers[0]?.id ?? "");
   const [taxiId, setTaxiId] = useState(taxis[0]?.id ?? "");
   const [result, setResult] = useState<PairingResult | null>(null);
@@ -41,7 +43,7 @@ export default function PairingTool({ drivers, taxis }: { drivers: Opt[]; taxis:
     try {
       setResult(await generateDriverPairing(driverId, taxiId));
     } catch {
-      setError("No se pudo crear el código. Revisa que el servidor esté encendido e inténtalo de nuevo.");
+      setError(tx("No se pudo crear el código. Revisa que el servidor esté encendido e inténtalo de nuevo.", "The code couldn't be made. Check that the server is on and try again."));
     } finally {
       setBusy(false);
     }
@@ -50,8 +52,8 @@ export default function PairingTool({ drivers, taxis }: { drivers: Opt[]; taxis:
   if (drivers.length === 0 || taxis.length === 0) {
     return (
       <div style={{ background: "var(--field)", borderRadius: 12, padding: "14px 16px", fontSize: 14 }} className="tm-muted">
-        Primero necesitas al menos un conductor y un taxi activos.{" "}
-        {taxis.length === 0 && <a href="/dashboard/fleet">Agregar un taxi →</a>}
+        {tx("Primero necesitas al menos un conductor y un taxi activos.", "You first need at least one active driver and one active taxi.")}{" "}
+        {taxis.length === 0 && <a href="/dashboard/fleet">{tx("Agregar un taxi →", "Add a taxi →")}</a>}
       </div>
     );
   }
@@ -64,7 +66,7 @@ export default function PairingTool({ drivers, taxis }: { drivers: Opt[]; taxis:
     <div style={{ display: "grid", gap: 16 }}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) auto", gap: 12, alignItems: "end" }}>
         <label className="tm-field">
-          <span>Conductor</span>
+          <span>{tx("Conductor", "Driver")}</span>
           <select className="tm-input" value={driverId} onChange={(e) => { setDriverId(e.target.value); setResult(null); }}>
             {drivers.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
           </select>
@@ -76,7 +78,7 @@ export default function PairingTool({ drivers, taxis }: { drivers: Opt[]; taxis:
           </select>
         </label>
         <button className="tm-btn" onClick={onGenerate} disabled={busy}>
-          <Icon name="qr" size={17} /> {busy ? "Creando código…" : result ? "Código nuevo" : "Mostrar código"}
+          <Icon name="qr" size={17} /> {busy ? tx("Creando código…", "Making the code…") : result ? tx("Código nuevo", "New code") : tx("Mostrar código", "Show code")}
         </button>
       </div>
 
@@ -93,31 +95,31 @@ export default function PairingTool({ drivers, taxis }: { drivers: Opt[]; taxis:
         >
           <div style={{ background: "#fff", padding: 10, borderRadius: 14, opacity: expired ? 0.25 : 1, boxShadow: "0 0 0 6px rgba(245,179,1,.25)" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={result.qrDataUrl} alt="Código para vincular" width={210} height={210} style={{ display: "block" }} />
+            <img src={result.qrDataUrl} alt={tx("Código para vincular", "Code for linking")} width={210} height={210} style={{ display: "block" }} />
           </div>
           <div style={{ flex: 1, minWidth: 220 }}>
             <div className="tm-eyebrow" style={{ color: "var(--accent)" }}>{result.company}</div>
             <div className="tm-display" style={{ fontSize: 22, margin: "6px 0 4px", color: "#fff" }}>{driverName}</div>
             <div style={{ color: "var(--street-muted)", fontSize: 14 }}>
-              maneja <span className="mono" style={{ color: "var(--street-ink)" }}>{taxiName}</span>
+              {tx("maneja ", "drives ")}<span className="mono" style={{ color: "var(--street-ink)" }}>{taxiName}</span>
             </div>
             <ol style={{ margin: "16px 0 0", paddingLeft: 18, color: "var(--street-ink)", fontSize: 14, lineHeight: 1.7 }}>
-              <li>Abre <strong>Taximeter Conductor</strong> en el teléfono. ¿No la tiene? Descárgala en <a href={APPS_URL} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>mnavas.github.io/taximeter</a>, en “Apps”</li>
-              <li>Se abre la cámara: <em>“Escanea el QR de tu central”</em></li>
-              <li>Apunta a este código y listo</li>
+              <li>{tx("Abre ", "Open ")}<strong>Taximeter Conductor</strong>{tx(" en el teléfono. ¿No la tiene? Descárgala en ", " on the phone. Don't have it? Download it at ")}<a href={APPS_URL} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>mnavas.github.io/taximeter</a>{tx(", en “Apps”", ", under “Apps”")}</li>
+              <li>{tx("Se abre la cámara: ", "The camera opens: ")}<em>{tx("“Escanea el QR de tu central”", "“Scan your dispatch QR”")}</em></li>
+              <li>{tx("Apunta a este código y listo", "Point at this code and that's it")}</li>
             </ol>
             <div style={{ marginTop: 14, fontSize: 13, color: "var(--street-muted)" }}>
-              ¿La cámara no lo lee? Toca <em>“Escribir el código”</em> y escribe:
+              {tx("¿La cámara no lo lee? Toca ", "The camera can't read it? Tap ")}<em>{tx("“Escribir el código”", "“Type the code”")}</em>{tx(" y escribe:", " and type:")}
               <div style={{ display: "flex", gap: 18, flexWrap: "wrap", marginTop: 6 }}>
-                <span>Servidor <span className="mono" style={{ color: "#fff", fontSize: 15 }}>{result.server.replace(/^https?:\/\//, "")}</span></span>
-                <span>Código <span className="mono" style={{ color: "var(--accent)", fontSize: 19, fontWeight: 700, letterSpacing: 1 }}>{result.code}</span></span>
+                <span>{tx("Servidor ", "Server ")}<span className="mono" style={{ color: "#fff", fontSize: 15 }}>{result.server.replace(/^https?:\/\//, "")}</span></span>
+                <span>{tx("Código ", "Code ")}<span className="mono" style={{ color: "var(--accent)", fontSize: 19, fontWeight: 700, letterSpacing: 1 }}>{result.code}</span></span>
               </div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
               <span className={`tm-chip ${expired ? "stop" : "yellow"}`}>
-                <Icon name="clock" size={13} /> {expired ? "Venció. Crea uno nuevo" : `Vence en ${fmt(left ?? 0)}`}
+                <Icon name="clock" size={13} /> {expired ? tx("Venció. Crea uno nuevo", "Expired. Make a new one") : tx(`Vence en ${fmt(left ?? 0)}`, `Expires in ${fmt(left ?? 0)}`)}
               </span>
-              <span className="tm-muted" style={{ fontSize: 12 }}>Sirve una sola vez</span>
+              <span className="tm-muted" style={{ fontSize: 12 }}>{tx("Sirve una sola vez", "Works once")}</span>
               <span style={{ marginLeft: "auto" }}><PrintButton /></span>
             </div>
           </div>

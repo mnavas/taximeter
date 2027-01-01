@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A system for taxi companies, with no commission per ride</title><meta name="description" content="Live map, requests, a meter with your fares and reports by driver, on your own server. Open source, with no commission per ride."><link rel="canonical" href="https://mnavas.github.io/taximeter/en/empresas.html">
+<link rel="alternate" hreflang="es" href="https://mnavas.github.io/taximeter/empresas.html"><link rel="alternate" hreflang="en" href="https://mnavas.github.io/taximeter/en/empresas.html">
+<meta property="og:title" content="A system for taxi companies, with no commission per ride"><meta property="og:description" content="Live map, requests, a meter with your fares and reports by driver, on your own server. Open source, with no commission per ride."><meta property="og:image" content="https://mnavas.github.io/taximeter/assets/icon-512.png">
+<meta name="theme-color" content="#121419"><link rel="icon" href="../assets/icon.svg"><link rel="apple-touch-icon" href="../assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="../assets/site.css"></head>
+<body><header class="stage"><div class="wrap"><nav aria-label="Main"><a class="brand" href="index.html"><img src="../assets/icon.svg" width="32" height="32" alt="">Taximeter</a>
+<a href="medidor.html">Measure a ride</a><a href="tarifas/index.html">Fares</a><a href="empresas.html">Companies</a><a href="index.html#apps">Apps</a><a href="https://mnavas.github.io/">Developer</a><a class="lang" lang="es" hreflang="es" href="../empresas.html">Español</a></nav><div style="padding:30px 0 54px"><h1 style="font-size:clamp(34px,5.4vw,56px);max-width:17ch">Your company, with its <em style="font-style:normal;color:var(--y)">own dispatch office</em></h1><p style="color:#C5C9D3;font-size:18px;margin:18px 0 26px;max-width:54ch">Live map, requests and accounts by driver. The data stays on your server and nobody takes a cut of each ride.</p><p class="row"><a class="btn" href="mailto:warionv@gmail.com?subject=Sistema%20para%20mi%20cooperativa">Ask for a demo</a></p></div></div></header><div class="checker"></div><section><div class="wrap"><h2>What the company sees</h2><p>Real screens of the dashboard, with invented data.</p>
+<figure class="shot"><img src="../docs/screenshots/en/reports.png" width="1366" height="860" alt="Reports: total, cash, unpaid and kilometres, with a table by driver" loading="lazy"><figcaption>What each driver and each taxi took in, on the days you choose. Downloads for Excel.</figcaption></figure>
+<div class="grid two"><figure class="shot"><img src="../docs/screenshots/en/map.png" width="1366" height="860" alt="Map with three taxis and their status" loading="lazy"><figcaption>Which taxis are free, on a ride or without signal.</figcaption></figure>
+<figure class="shot"><img src="../docs/screenshots/en/overview.png" width="1366" height="860" alt="Summary of the day with its rides" loading="lazy"><figcaption>Today's rides, as they end.</figcaption></figure></div></div></section>
+<section style="background:#F3EEE0"><div class="wrap"><h2>How a ride works</h2><div class="grid">
+<div class="card"><h3>1. The passenger requests</h3><p>They scan your company's QR. With the app they request the taxi; without it, they see your number to call. They never see the map of your taxis.</p></div>
+<div class="card"><h3>2. A driver accepts</h3><p>They say how many minutes they'll take. The passenger gets the plate, name, car and a code to confirm they got into the right taxi.</p></div>
+<div class="card"><h3>3. The ride is measured</h3><p>With the fares you set. It keeps measuring without internet and is sent when the signal comes back.</p></div>
+<div class="card"><h3>4. It's recorded</h3><p>Cash, QR or unpaid, with distance, waiting and route. The money goes straight to the driver or the company: Taximeter never touches it.</p></div></div></div></section>
+<section><div class="wrap"><h2>Worth knowing first</h2><div class="grid">
+<div class="card"><h3>It doesn't replace the approved meter</h3><p>In Ecuador that device is compulsory and its amount is the one charged. This system dispatches, records and gives a reference.</p></div>
+<div class="card"><h3>Download the apps here</h3><p><a href="https://github.com/mnavas/taximeter/releases/download/conductor-v2.2.0/taximeter-conductor.apk">Driver app</a> and <a href="https://github.com/mnavas/taximeter/releases/download/pasajero-v1.2.0/taximeter-pasajero.apk">passenger app</a>, for Android. They aren't on Google Play.</p></div>
+<div class="card"><h3>It's a small project</h3><p>One person makes it. I'm looking for a few companies to start with and look after well.</p></div></div></div></section>
+<section style="background:#F3EEE0"><div class="wrap"><h2>What it costs</h2><p><strong>The server is free</strong> and open source (MIT): you can install it yourself. If you'd rather I install it and look after it, write to me with the number of taxis and the city. There's never a commission per ride.</p>
+<p class="row" style="margin-top:20px"><a class="btn dark" href="mailto:warionv@gmail.com?subject=Sistema%20para%20mi%20cooperativa">Ask for a demo</a><a class="btn line" href="#instalar">Install it myself</a></p></div></section>
+<section id="instalar"><div class="wrap"><h2>Install it on Windows, Mac or Linux</h2><p>It's free. Choose your computer.</p>
+<style>
+.os-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1.1rem;margin-top:2.2rem;text-align:left}
+.os-card{min-width:0;background:#fff;color:#1f2430;border:1px solid #E8E2D4;border-radius:14px;padding:1.35rem 1.4rem;font-size:.92rem;line-height:1.55}
+.os-card h3{font-size:1.1rem;font-weight:700;margin:0 0 .8rem;color:#1f2430}
+.os-card ol{margin:0;padding-left:1.25rem;list-style:decimal}.os-card li{margin:0 0 .65rem;padding-left:.15rem;color:#1f2430}
+.os-card a:not(.os-dl){color:#8A5F00;text-decoration:underline}
+.os-grid a.os-dl{display:inline-block;background:#121419;color:#fff;font-weight:700;padding:.55rem 1rem;border-radius:9px;text-decoration:none}
+.os-grid a.os-dl:hover{filter:brightness(1.08)}
+.os-cmd{display:block;position:relative;margin:.55rem 0 0;background:#0D1117;border-radius:9px;padding:.75rem .85rem 2.7rem}
+.os-cmd code{display:block;background:none;border:0;padding:0;color:#E6EDF3;font:.78rem/1.6 'JetBrains Mono','Geist Mono',ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.os-cmd button{position:absolute;right:.5rem;bottom:.5rem;min-height:32px;background:#30363D;color:#fff;border:0;border-radius:7px;padding:.3rem .8rem;font:600 .78rem system-ui,sans-serif;cursor:pointer}
+.os-cmd button:hover{background:#484F58}
+.os-note{margin-top:1.1rem;font-size:.9rem;line-height:1.6;color:#5C606B;max-width:78ch}
+</style>
+<div class="os-grid">
+<div class="os-card"><h3>Windows</h3><ol>
+<li>Install <a href='https://www.docker.com/products/docker-desktop/'>Docker Desktop</a> and open it once.</li>
+<li><a class='os-dl' href='https://github.com/mnavas/taximeter/archive/refs/heads/main.zip'>Download for Windows</a></li>
+<li>Right-click the file, choose <b>Extract All</b> and leave the folder somewhere it can stay.</li>
+<li>In the folder, double-click <b>install.bat</b> and answer its questions. If Windows says it protected your PC, choose <b>More info</b> and then <b>Run anyway</b>.</li>
+</ol></div>
+<div class="os-card"><h3>Mac</h3><ol>
+<li>Install <a href='https://www.docker.com/products/docker-desktop/'>Docker Desktop</a> and open it once.</li>
+<li>Open <b>Terminal</b> (press ⌘ Space and type its name), paste this and press Enter:<span class='os-cmd'><code>curl -fsSL https://github.com/mnavas/taximeter/archive/main.tar.gz | tar xz &amp;&amp; cd taximeter-main &amp;&amp; ./taximeter install</code><button type='button' data-copied='Copied'>Copy</button></span></li>
+</ol></div>
+<div class="os-card"><h3>Linux</h3><ol>
+<li>In a terminal (it offers to install Docker):<span class='os-cmd'><code>git clone https://github.com/mnavas/taximeter.git
+cd taximeter
+./taximeter install</code><button type='button' data-copied='Copied'>Copy</button></span></li>
+</ol></div>
+</div>
+<p class="os-note">This is how you try it on an office computer, with the phones on the same WiFi. For daily work the taxis need an address on the internet: see the <a href='https://github.com/mnavas/taximeter/blob/main/docs/install.md'>installation guide</a>.</p>
+<p class="os-note"><b>Afterwards, on Windows:</b> open the folder, click its address bar, type <code>cmd</code> and press Enter. In the window that opens, type <code>taximeter start</code> to start it (it shows the address to open), <code>taximeter stop</code> to stop it or <code>taximeter update</code> to update it. If you restart the computer, opening Docker Desktop is enough: the server comes back by itself, unless you had stopped it.</p>
+<script>document.querySelectorAll('.os-cmd button').forEach(b=>b.addEventListener('click',()=>navigator.clipboard.writeText(b.previousElementSibling.textContent).then(()=>{const t=b.textContent;b.textContent=b.dataset.copied;setTimeout(()=>b.textContent=t,1600)})))</script>
+<p style="margin-top:26px"><a href="https://github.com/mnavas/taximeter/blob/main/docs/guia-cooperativas.md">Quick guide for the dispatch office (in Spanish)</a> · <a href="https://github.com/mnavas/taximeter/blob/main/docs/daily-use.md">Full documentation</a></p></div></section><footer><div class="wrap"><p>These amounts are a reference. The only valid charge is the one on the taxi's authorised meter or your city's official fare.</p>
+<p><a href="tarifas/index.html">Fares and sources</a> · <a href="https://github.com/mnavas/taximeter">Open source (MIT)</a> · <a href="privacidad.html">App privacy</a> · <a href="mailto:warionv@gmail.com?subject=Tax%C3%ADmetro">Write to me</a></p></div></footer>
+</body></html>

@@ -7,7 +7,8 @@ trips, settlement, and passenger trust.
 
 ## The dashboard at a glance
 
-The dashboard is in Spanish. This guide uses English names; the menu shows them as **Resumen**
+The dashboard is in Spanish and English: the button at the bottom of the menu changes it, and **Settings → Language**
+sets it for the office. This guide uses the English names; in Spanish the menu shows them as **Resumen**
 (Overview), **Mapa en vivo** (Live map), **Taxis**, **Conductores** (Drivers), **Tarifas** (Fares),
 **Reportes** (Reports) and **Ajustes** (Settings).
 

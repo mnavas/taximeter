@@ -1,7 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2027-01-01 · Two languages
 
+Run `./taximeter update`. Your data stays, and your dashboard stays in Spanish until you change it in **Ajustes**.
+
+- **Taximeter in English too:** the dashboard, the page riders open, the downloaded reports and the public pages
+  with the fares. Phones use their own language, with a button to change it. The office chooses its own in
+  **Ajustes → Idioma**.
+- The notes on each city's fare are in both languages (`note_en` in `tarifas.json`).
+- **Driver app 2.2.0 and passenger app 1.2.0**, in both languages. Older ones keep working, in Spanish.
 - **The phone apps can be downloaded from inside Taximeter:** the page riders open from your poster's QR,
   and a line beside the driver's pairing code. **Ajustes** has a card with both apps and a QR to scan.
 - **Driver app 2.1.1: update if you have 2.1.0.** With the phone locked, the fare could include waiting that never happened, or measure a straight line.

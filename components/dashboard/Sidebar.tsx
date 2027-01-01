@@ -1,21 +1,24 @@
 "use client";
 
+import { LangButton, useTx } from "@/components/lang";
+import type { Tx } from "@/lib/i18n";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar, Icon, Wordmark, type IconName } from "@/components/brand";
 
-const NAV: { href: string; label: string; icon: IconName}[] = [
-  { href: "/dashboard", label: "Resumen", icon: "overview" },
-  { href: "/dashboard/map", label: "Mapa en vivo", icon: "map" },
-  { href: "/dashboard/fleet", label: "Taxis", icon: "taxi" },
-  { href: "/dashboard/drivers", label: "Conductores", icon: "driver" },
-  { href: "/dashboard/fares", label: "Tarifas", icon: "fare" },
-  { href: "/dashboard/reports", label: "Reportes", icon: "report" },
-  { href: "/dashboard/settings", label: "Ajustes", icon: "settings" },
+const NAV = (tx: Tx): { href: string; label: string; icon: IconName}[] => [
+  { href: "/dashboard", label: tx("Resumen", "Overview"), icon: "overview" },
+  { href: "/dashboard/map", label: tx("Mapa en vivo", "Live map"), icon: "map" },
+  { href: "/dashboard/fleet", label: tx("Taxis", "Taxis"), icon: "taxi" },
+  { href: "/dashboard/drivers", label: tx("Conductores", "Drivers"), icon: "driver" },
+  { href: "/dashboard/fares", label: tx("Tarifas", "Fares"), icon: "fare" },
+  { href: "/dashboard/reports", label: tx("Reportes", "Reports"), icon: "report" },
+  { href: "/dashboard/settings", label: tx("Ajustes", "Settings"), icon: "settings" },
 ];
 
 export default function Sidebar({ email }: { email: string | null }) {
+  const tx = useTx();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -31,12 +34,12 @@ export default function Sidebar({ email }: { email: string | null }) {
       <div className="tm-side-brand">
         <Wordmark />
         <small className="tm-side-sub">
-          Panel de la empresa
+          {tx("Panel de la empresa", "Company dashboard")}
         </small>
       </div>
 
       <nav className="tm-side-nav">
-        {NAV.map((item) => {
+        {NAV(tx).map((item) => {
           const active =
             item.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(item.href);
           return (
@@ -65,7 +68,7 @@ export default function Sidebar({ email }: { email: string | null }) {
         >
           <Avatar name={email ?? "Admin"} size={32} />
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: 12, color: "var(--street-muted)" }}>Sesión iniciada</div>
+            <div style={{ fontSize: 12, color: "var(--street-muted)" }}>{tx("Sesión iniciada", "Signed in")}</div>
             <div
               title={email ?? ""}
               style={{ fontSize: 13, color: "var(--street-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
@@ -73,10 +76,11 @@ export default function Sidebar({ email }: { email: string | null }) {
               {email ?? "Admin"}
             </div>
           </div>
+          <LangButton short className="tm-lang on-dark" />
           <button
             onClick={logout}
-            title="Cerrar sesión"
-            aria-label="Cerrar sesión"
+            title={tx("Cerrar sesión", "Sign out")}
+            aria-label={tx("Cerrar sesión", "Sign out")}
             style={{
               background: "transparent",
               border: 0,

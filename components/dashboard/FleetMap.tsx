@@ -1,6 +1,8 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { useTx } from "@/components/lang";
+import type { Tx } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/brand";
 
@@ -25,16 +27,17 @@ function state(p: Pos): "free" | "busy" | "stale" {
   if (Date.now() - new Date(p.updated_at).getTime() > STALE_MS) return "stale";
   return p.available ? "free" : "busy";
 }
-function ago(iso: string) {
+function ago(tx: Tx, iso: string) {
   const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return `hace ${s} s`;
+  if (s < 60) return tx(`hace ${s} s`, `${s} s ago`);
   const m = Math.round(s / 60);
-  return m < 60 ? `hace ${m} min` : `hace ${Math.round(m / 60)} h`;
+  return m < 60 ? tx(`hace ${m} min`, `${m} min ago`) : tx(`hace ${Math.round(m / 60)} h`, `${Math.round(m / 60)} h ago`);
 }
-const LABEL = { free: "Libre", busy: "En carrera", stale: "Sin señal" } as const;
+const LABEL = (tx: Tx) => ({ free: tx("Libre", "Free"), busy: tx("En carrera", "On a ride"), stale: tx("Sin señal", "No signal") } as const);
 const CHIP = { free: "go", busy: "busy", stale: "" } as const;
 
 export default function FleetMap() {
+  const tx = useTx();
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const markers = useRef<Record<string, any>>({});
@@ -80,7 +83,7 @@ export default function FleetMap() {
           const st = state(p);
           const html = `<div class="tm-marker ${st === "busy" ? "busy" : ""} ${st === "stale" ? "stale" : ""}"><span class="tm-dot" style="color:${st === "free" ? "#1f9d61" : st === "busy" ? "#4f6bd8" : "#8b909c"}"></span>${escapeHtml(p.plate)}</div>`;
           const icon = L.divIcon({ html, className: "", iconSize: [0, 0] });
-          const popup = `<b style="font-family:var(--font-mono)">${escapeHtml(p.plate)}</b><br>${LABEL[st]}${p.speed ? ` · ${Math.round(Number(p.speed))} km/h` : ""}<br><span style="color:#6b6f7a">Actualizado ${ago(p.updated_at)}</span>`;
+          const popup = tx(`<b style="font-family:var(--font-mono)">${escapeHtml(p.plate)}</b><br>${LABEL(tx)[st]}${p.speed ? ` · ${Math.round(Number(p.speed))} km/h` : ""}<br><span style="color:#6b6f7a">Actualizado ${ago(tx, p.updated_at)}</span>`, `<b style="font-family:var(--font-mono)">${escapeHtml(p.plate)}</b><br>${LABEL(tx)[st]}${p.speed ? ` · ${Math.round(Number(p.speed))} km/h` : ""}<br><span style="color:#6b6f7a">Updated ${ago(tx, p.updated_at)}</span>`);
           if (markers.current[p.taxi_id]) {
             markers.current[p.taxi_id].setLatLng([p.lat, p.lng]).setIcon(icon).setPopupContent(popup);
           } else {
@@ -106,18 +109,18 @@ export default function FleetMap() {
         try {
           const res = await fetch("/api/fleet/positions", { cache: "no-store" });
           if (res.status === 401) {
-            setError("Tu sesión terminó. Recarga la página y entra de nuevo.");
+            setError(tx("Tu sesión terminó. Recarga la página y entra de nuevo.", "Your session ended. Reload the page and sign in again."));
             return;
           }
           if (!res.ok) {
-            setError("No se pudieron cargar las posiciones. Reintentando…");
+            setError(tx("No se pudieron cargar las posiciones. Reintentando…", "The positions couldn't be loaded. Trying again…"));
             return;
           }
           const { positions } = await res.json();
           setError(null);
           if (!cancelled) render(positions as Pos[]);
         } catch {
-          setError("Se perdió la conexión con el servidor. Reintentando…");
+          setError(tx("Se perdió la conexión con el servidor. Reintentando…", "The connection to the server was lost. Trying again…"));
         }
       };
 
@@ -136,7 +139,7 @@ export default function FleetMap() {
       }
       markers.current = {};
     };
-  }, []);
+  }, [tx]);
 
   function focus(p: Pos) {
     mapRef.current?.flyTo([p.lat, p.lng], 16, { duration: 0.8 });
@@ -159,9 +162,9 @@ export default function FleetMap() {
       <div className="tm-map-frame">
         <div ref={mapEl} style={{ position: "absolute", inset: 0 }} />
         <div className="tm-map-legend">
-          <span><span className="tm-dot" style={{ color: "#1f9d61" }} /> Libre {counts.free}</span>
-          <span><span className="tm-dot" style={{ color: "#4f6bd8" }} /> En carrera {counts.busy}</span>
-          <span><span className="tm-dot" style={{ color: "#8b909c" }} /> Sin señal {counts.stale}</span>
+          <span><span className="tm-dot" style={{ color: "#1f9d61" }} />{tx(" Libre ", " Free ")}{counts.free}</span>
+          <span><span className="tm-dot" style={{ color: "#4f6bd8" }} />{tx(" En carrera ", " On a ride ")}{counts.busy}</span>
+          <span><span className="tm-dot" style={{ color: "#8b909c" }} />{tx(" Sin señal ", " No signal ")}{counts.stale}</span>
         </div>
         {error && <div className="tm-map-error" role="alert">{error}</div>}
       </div>
@@ -169,20 +172,20 @@ export default function FleetMap() {
       <aside className="tm-map-side tm-stage">
         <div style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 16px 10px" }}>
           <div>
-            <div className="tm-eyebrow" style={{ color: "var(--street-muted)" }}>En servicio</div>
+            <div className="tm-eyebrow" style={{ color: "var(--street-muted)" }}>{tx("En servicio", "On duty")}</div>
             <div className="tm-meter" style={{ fontSize: 30, color: "var(--accent)", lineHeight: 1.1 }}>{list ? list.length : "–"}</div>
           </div>
-          <button type="button" onClick={fitAll} className="tm-toggle" title="Mostrar todos los taxis">
-            <Icon name="overview" size={14} /> Ver todos
+          <button type="button" onClick={fitAll} className="tm-toggle" title={tx("Mostrar todos los taxis", "Show all the taxis")}>
+            <Icon name="overview" size={14} />{tx(" Ver todos", " See all")}
           </button>
         </div>
         <div style={{ position: "relative", zIndex: 1, overflowY: "auto", padding: "0 8px 12px", flex: 1 }}>
           {list === null ? (
-            <div style={{ padding: 16, color: "var(--street-muted)", fontSize: 13 }}>Cargando…</div>
+            <div style={{ padding: 16, color: "var(--street-muted)", fontSize: 13 }}>{tx("Cargando…", "Loading…")}</div>
           ) : list.length === 0 ? (
             <div style={{ padding: "20px 12px", color: "var(--street-muted)", fontSize: 13.5, lineHeight: 1.5 }}>
               <div style={{ color: "var(--accent)", marginBottom: 8 }}><Icon name="taxi" size={26} /></div>
-              No hay taxis en servicio. Aparecen aquí cuando un conductor empieza su turno en la app.
+              {tx("No hay taxis en servicio. Aparecen aquí cuando un conductor empieza su turno en la app.", "No taxis on duty. They appear here when a driver starts their shift in the app.")}
             </div>
           ) : (
             sorted.map((p) => {
@@ -192,10 +195,10 @@ export default function FleetMap() {
                   <span className="tm-plate" style={{ transform: "scale(.92)", transformOrigin: "left" }}>{p.plate}</span>
                   <span style={{ marginLeft: "auto", textAlign: "right" }}>
                     <span className={`tm-chip ${CHIP[st]}`} style={st === "stale" ? { background: "#2a2e37", color: "#8b909c" } : undefined}>
-                      {LABEL[st]}
+                      {LABEL(tx)[st]}
                     </span>
                     <span style={{ display: "block", fontSize: 11.5, color: "var(--street-muted)", marginTop: 4 }}>
-                      {p.speed ? `${Math.round(Number(p.speed))} km/h · ` : ""}{ago(p.updated_at)}
+                      {p.speed ? `${Math.round(Number(p.speed))} km/h · ` : ""}{ago(tx, p.updated_at)}
                     </span>
                   </span>
                 </button>
@@ -205,7 +208,7 @@ export default function FleetMap() {
         </div>
         <div style={{ position: "relative", zIndex: 1, padding: "10px 16px 14px", fontSize: 11.5, color: "var(--street-muted)", borderTop: "1px solid var(--asphalt-line)" }}>
           <span className="tm-dot live" style={{ display: "inline-block", color: "#4fd197", marginRight: 7, verticalAlign: "middle" }} />
-          En vivo · se actualiza cada {POLL_MS / 1000} s
+          {tx("En vivo · se actualiza cada ", "Live · refreshes every ")}{POLL_MS / 1000} s
         </div>
       </aside>
     </div>

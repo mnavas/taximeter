@@ -1,5 +1,12 @@
 // Fare maths for the public pages. Pure functions: the browser and the tests run the same file.
 
+const EN = globalThis.document?.documentElement.lang === 'en'
+/** Both languages side by side; the page's own decides. */
+export const tx = (es, en) => (EN ? en : es)
+const NAMES = { Día: 'Day', Noche: 'Night', 'Noche o domingo': 'Night or Sunday', 'Todo el día': 'All day', 'Mi tarifa': 'My fare', México: 'Mexico', 'Ciudad de México': 'Mexico City' }
+/** A name from the fare file, as this page says it. */
+export const word = (name) => (EN ? NAMES[name] ?? name : name)
+
 const minutes = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m }
 
 /** Day of the week (0 = Sunday) and minutes since midnight in the city, not on this phone. */
@@ -33,14 +40,14 @@ export function fare(r, km, waitMin, decimals = 2) {
   const inc = r.included_km ?? 0
   km = Math.max(0, km - inc)   // the start already pays for the first metres in some cities
   const lines = [
-    { label: inc ? `Arranque (incluye ${inc * 1000} m)` : 'Arranque', amount: round(r.flagfall) },
-    { label: `${km.toFixed(1)} km${inc ? ' más' : ''}`, amount: round(r.per_km * km) },
-    { label: `${Math.round(waitMin)} min de espera`, amount: round(r.per_min_wait * waitMin) },
+    { label: inc ? tx(`Arranque (incluye ${inc * 1000} m)`, `Starting fare (includes ${inc * 1000} m)`) : tx('Arranque', 'Starting fare'), amount: round(r.flagfall) },
+    { label: `${km.toFixed(1)} km${inc ? tx(' más', ' more') : ''}`, amount: round(r.per_km * km) },
+    { label: tx(`${Math.round(waitMin)} min de espera`, `${Math.round(waitMin)} min waiting`), amount: round(r.per_min_wait * waitMin) },
   ]
   const sum = r.flagfall + r.per_km * km + r.per_min_wait * waitMin
   const minimum = sum < r.minimum
-  if (minimum) lines.push({ label: 'Hasta la carrera mínima', amount: round(r.minimum - sum) })
-  if (r.surcharge) lines.push({ label: 'Recargo', amount: r.surcharge })
+  if (minimum) lines.push({ label: tx('Hasta la carrera mínima', 'Up to the minimum fare'), amount: round(r.minimum - sum) })
+  if (r.surcharge) lines.push({ label: tx('Recargo', 'Surcharge'), amount: r.surcharge })
   return { total: round(Math.max(sum, r.minimum) + (r.surcharge ?? 0)), lines, minimum }
 }
 
